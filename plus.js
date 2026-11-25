@@ -4,7 +4,7 @@
 /* ───────── 설정 ───────── */
 const OPT_KEY = 'jc_sim_opts_v1';
 const OPTS = Object.assign({ fx: true, vib: true, mini: true }, (() => { try { return JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch (e) { return {}; } })());
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 
 /* ───────── 정국 화두: 매 턴 바뀌는 보너스 ───────── */
 const THEMES = [
@@ -138,6 +138,7 @@ H.go = function () {
   if (T.picks.length !== maxPicks()) return;
   resetD(); T.jit = true;
   const queue = T.picks.slice(), lines = [];
+  T.twistOff = queue.every((x) => x === 'rest');
   T.picks = [];
   const step = () => {
     if (!queue.length) {
@@ -248,10 +249,10 @@ H.debate = function (v) {
   d.lastText = win ? (o[2] ? '직전 답변: 정확히 먹혔다. 방청석에서 박수가 나왔다.' : '직전 답변: 나쁘지 않았다. 상대가 잠시 머뭇거렸다.') : (o[2] ? '직전 답변: 방향은 맞았지만 상대의 반격이 더 매서웠다.' : '직전 답변: 헛돌았다. 상대가 그 틈을 파고들었다.');
   d.i++;
   if (d.i < 3) return show(scrDebate2);
-  T.mgForce = true; T.mgShown = true;
+  T.mgForce = true;
   mini('timing', '마무리 발언', (score) => {
     resetD();
-    const res = [[-5, '토론 참사', '쩔쩔매는 장면이 짤로 박제됐다.'], [-2, '토론 패배', '상대의 페이스에 끌려다녔다.'], [2, '토론 판정승', '준비한 만큼은 보여줬다.'], [4, '토론 완승', '상대가 한 번도 반격하지 못했다.']][d.wins];
+    const res = [[-5, '토론 참사', '쩔쩔매는 장면이 짤로 박제됐다.'], [-2, '토론 패배', '상대의 페이스에 끌려다녔다.'], [2, '토론 판정승', '준비한 만큼은 보여줬다.'], [4, '토론 완승', '세 번 모두 우위를 가져갔다.']][d.wins];
     const close = score >= 75 ? 1 : score < 30 ? -1 : 0;
     el.my += res[0] + close; grow('spk', 1); mod('fame', 2);
     el.debDone[el.round] = true;
@@ -401,7 +402,7 @@ EVENTS.push(
   { id: 'award', cond: () => S.rec.bills >= 3 || S.fame >= 50, title: '올해의 정치인',
     text: () => '언론사가 뽑는 "올해의 정치인" 최종 후보에 올랐다. 시상식 연설을 준비해야 한다.',
     ch: [
-      ['동료들에게 공을 돌린다', '당내 입지 +, 호감도 +', () => { gainStanding(4); mod('favor', 3); mod('fame', 3); return '"이 상은 의원실 식구들의 것입니다." 기립 박수가 나왔다.'; }],
+      ['동료들에게 공을 돌린다', '당내 입지 +, 호감도 +', () => { gainStanding(4); mod('favor', 3); mod('fame', 3); return '"이 상은 함께 일한 식구들의 것입니다." 기립 박수가 나왔다.'; }],
       ['정치 개혁을 외친다', '화술 58 판정', () => { mod('fame', 4); if (judge('spk', 58)) { mod('favor', 4); return '3분 연설이 명연설로 회자됐다.'; } mod('favor', -1); return '수상 소감이 자화자찬으로 들렸다.'; }],
     ] }
 );
@@ -414,6 +415,7 @@ H.choose = function (v) {
     const out = c[2](score);
     if (out === null) return; // 선택지가 자체 화면(버티기 등)으로 넘어간 경우
     T.lines = [(score != null ? miniTag(score) : '') + out];
+    T.twistOff = !!T.ev.devil;
     const tw = twist(); if (tw) T.lines.push(tw);
     T.jit = false;
     show(() => scrResult(T.ev.title, T.lines, 'endTurn'));
@@ -465,7 +467,7 @@ function timelineHtml(rev) {
 }
 function careerView(rev) {
   const r = S.rec, wins = r.wins.mp + r.wins.city + r.wins.big + r.wins.pres;
-  return card('연혁', `<div class="tiles"><div><b>${wins}</b><span>당선</span></div><div><b>${r.losses}</b><span>낙선</span></div><div><b>${Math.floor((S.turn - 1) / 2)}</b><span>정치 경력(년)</span></div><div><b>${r.bills}</b><span>대표 법안</span></div></div>${careerChart()}${timelineHtml(rev)}`);
+  return card('연혁', `<div class="tiles"><div><b>${wins}</b><span>당선</span></div><div><b>${r.losses}</b><span>낙선</span></div><div><b>${Math.floor((S.turn - 1) / 2)}</b><span>정치 경력(년)</span></div><div><b>${r.bills}</b><span>발의 법안</span></div></div>${careerChart()}${timelineHtml(rev)}`);
 }
 
 /* ───────── 도움말 · 설정 · 은퇴 확인 · 저장 검증 ───────── */
@@ -474,13 +476,15 @@ function scrHelp() {
     ${card('한 턴은 6개월', '<p>반기마다 일정 2개를 고릅니다. 일정 목록과 <b>화두</b>는 매번 바뀌고, 화두에 맞는 일정은 효과가 1.5배입니다.</p><p>일정 뒤에는 이벤트가 찾아오고, 가끔 턴 시작에 <b>속보</b>가 터집니다.</p>')}
     ${card('선거', '<p>총선은 4년(2028~), 지방선거는 4년(2030~), 대선은 5년(2030~)마다 상반기에 열립니다.</p><p>유리한 지역일수록 <b>공천</b>이 어렵고, 험지일수록 공천은 쉽지만 본선이 어렵습니다. 선거운동 4라운드(대선 6라운드)와 TV 토론을 거쳐 개표합니다.</p>')}
     ${card('능력치', '<p><b>내재 능력</b>(지력·매력·화술·정치력·체력)은 60세까지 성장하고 이후 서서히 줄어듭니다. 판정 선택지의 성공 확률을 정합니다.</p><p><b>인지도</b>와 <b>호감도</b>는 득표력의 핵심이고, <b>지역 기반</b>은 한 지역에서 오래 활동할수록 쌓입니다.</p>')}
-    ${card('끝', '<p>은퇴하면 연혁과 칭호, 레거시 점수로 당신이 어떤 정치인으로 기억됐는지 평가합니다. 칭호는 도감에 모입니다.</p><p class="muted">이 게임의 정당과 인물은 모두 가상입니다.</p>')}
+    ${card('약점과 재판', '<p>뒷돈, 접대 같은 <b>유혹</b>을 받으면 당장은 이득이지만 <b>약점</b>이 쌓입니다. 약점이 30을 넘으면 언제든 수사가 시작될 수 있고, 형량에 따라 직을 잃거나 출마가 막히거나 수감됩니다.</p>')}
+    ${card('직책과 과업', '<p>국회의원은 상임위와 <b>대표 법안</b>, 시장·도지사는 <b>핵심 사업</b>, 대통령은 <b>내각과 국정과제</b>를 정하고 임기 안에 완수합니다.</p><p>미니게임은 대선 유세와 TV 토론 마무리 발언에서만 직접 합니다. 그 밖에는 능력치로 결과가 정해집니다.</p>')}
+    ${card('은퇴와 평가', '<p>은퇴하면 연혁과 칭호, 레거시 점수로 당신이 어떤 정치인으로 기억됐는지 평가합니다. 칭호는 도감에 모입니다.</p><p class="muted">이 게임의 정당과 인물은 모두 가상입니다.</p>')}
     ${btn('home0', '', '돌아가기', 'primary')}</div>`;
 }
 function scrOpts() {
   const row = (k, name, desc) => `<button class="row act ${OPTS[k] ? 'on' : ''}" data-a="opt" data-v="${k}"><i class="swi"><span class="sw ${OPTS[k] ? 'on' : ''}"></span></i><div><b>${name}</b><span>${desc}</span></div></button>`;
   return `<div class="pad"><h2 class="h">설정</h2>
-    ${row('fx', '화면 효과', '꽃가루, 흔들림, 섬광')}${row('vib', '진동', '지원하는 기기에서만')}${row('mini', '미니게임', '끄면 결과가 자동으로 정해집니다')}
+    ${row('fx', '화면 효과', '꽃가루, 흔들림, 도장')}${row('vib', '진동', '지원하는 기기에서만')}${row('mini', '미니게임', '대선 유세와 TV 토론 마무리 발언. 끄면 능력치로 정해집니다')}
     ${btn('wipe', '', T.wipeAsk ? '정말 삭제할까요? 한 번 더 누르면 삭제' : '저장 데이터와 도감 삭제', 'danger')}
     <p class="fine">버전 ${VERSION} · 진행 상황은 이 기기의 브라우저에만 저장됩니다.</p>
     ${btn('home0', '', '돌아가기', 'primary')}</div>`;
@@ -520,6 +524,7 @@ const OPP_TRAITS = [
   { id: 'machine', name: '조직의 달인', desc: '라운드가 갈수록 세를 불린다', bonus: 0 },
   { id: 'star', name: '스타 후보', desc: '인지도가 높고 토론도 강하다', bonus: 1.5 },
 ];
+const RIVAL_K = 0.08; // 내가 거물일수록 상대도 거물을 낸다
 const NPC_CAMP = 9.0;
 const STRATS = [
   { id: 'person', icon: '🧍', name: () => '인물론', desc: '"사람을 보고 뽑아 달라." 인지도와 호감도가 높을수록 유리', set(el) { el.kP = 1.5; } },
@@ -540,7 +545,7 @@ function campIntro() {
   const el = T.el, r = mainRival(el), t = pick(OPP_TRAITS);
   r.main = true; r.trait = t.id; el.evDone = {};
   // 상대 캠프도 전략과 마지막 유세가 있다
-  el.cands.forEach((c) => { if (!c.me) c.bonus = (c === r ? t.bonus + NPC_CAMP : PARTIES[c.party].kind === 'major' ? NPC_CAMP * 0.6 : 0); });
+  el.cands.forEach((c) => { if (!c.me) c.bonus = (c === r ? t.bonus + NPC_CAMP + Math.max(0, S.fame - 50) * RIVAL_K + (el.type === 'pres' ? PRES_RIVAL : 0) : PARTIES[c.party].kind === 'major' ? NPC_CAMP * 0.6 : 0); });
   el.poll = shares(el, false, true);
   show(scrStrategy);
 }
@@ -560,12 +565,12 @@ function scrAide() {
 function genLine(el) {
   const me = el.poll.find((r) => r.c.me).pct;
   const g = [me + (S.st.cha - 50) / 6 - (S.age - 45) / 6 - S.ideology / 25, me, me + (S.age - 45) / 8 + S.ideology / 14].map((v) => Math.round(clamp(v, 1, 90)));
-  return `<div class="gen"><span>2030 <b>${g[0]}%</b></span><span>4050 <b>${g[1]}%</b></span><span>60대+ <b>${g[2]}%</b></span></div>`;
+  return `<div class="gen"><span>20·30대 <b>${g[0]}%</b></span><span>40·50대 <b>${g[1]}%</b></span><span>60대+ <b>${g[2]}%</b></span></div>`;
 }
 
 CAMP.push(
   { id: 'ad', name: '선거 광고 집행', desc: '정치자금 −12 · 확실한 효과', need: () => S.funds >= 12, run() { mod('funds', -12); return [2.4, '포털과 유튜브에 광고가 깔렸다.']; } },
-  { id: 'door', name: '아파트 단지 순회', desc: '체력 기반 · 지역 기반 +', run(el) { mod('sta', -6); if (el.place.region) modBase(el.place.region, 2); return [1 + S.st.sta / 120, '경비실마다 들러 인사하고 놀이터에서 학부모들과 이야기했다.']; } },
+  { id: 'door', name: '아파트 단지 순회', desc: '체력 기반 · 지역 기반 +', need: () => T.el && T.el.type !== 'pres', run(el) { mod('sta', -6); if (el.place.region) modBase(el.place.region, 2); return [1 + S.st.sta / 120, '경비실마다 들러 인사하고 놀이터에서 학부모들과 이야기했다.']; } },
   { id: 'radio', name: '라디오 생방송 인터뷰', desc: '화술 55 판정', run() { return judge('spk', 55) ? [2.2, '출근길 라디오 인터뷰가 호평을 받았다.'] : [-0.5, '진행자의 압박 질문에 버벅거렸다.']; } },
   { id: 'pledge_local', name: '지역 숙원 사업 공약', desc: '지역 기반이 높을수록 효과', need: () => T.el && T.el.type !== 'pres', run(el) { return [1 + baseOf(el.place.region) / 40, '수십 년 묵은 지역 숙원 사업을 1호 공약으로 내걸었다.']; } },
   { id: 'factcheck', name: '상대 공약 검증', desc: '지력 58 판정 · 성공 시 상대 지지 하락', run(el) { if (judge('int', 58)) { const r = mainRival(el); r.camp -= ri(1.5, 3) * (r.trait === 'scandal' ? 2 : 1); return [0.5, `${r.name} 후보 공약의 재원 구멍을 숫자로 짚었다.`]; } return [-0.5, '검증 자료에 오류가 있어 역공을 당했다.']; } },
@@ -626,7 +631,7 @@ const CAMP_EVENTS = [
       ['큰절 유세로 읍소한다', '매력 55 판정', (e) => { if (judge('cha', 55)) { e.my += 1.5; return '"한 번만 기회를 달라"는 호소가 통했다.'; } return '이미 여러 번 본 장면이라는 반응이었다.'; }],
       ['묵묵히 하던 대로 한다', '변화 없음', () => '흔들리지 않고 일정을 소화했다.'],
     ]) },
-  { id: 'unifypush', cond: (el) => !!unifyTarget(el), title: '단일화 압박', text: (el) => `지지층에서 ${unifyTarget(el).name} 후보와 단일화하라는 요구가 거세다. "이대로면 어부지리를 준다."`,
+  { id: 'unifypush', cond: (el) => !!unifyTarget(el) && !el.poll[0].c.me, title: '단일화 압박', text: (el) => `지지층에서 ${unifyTarget(el).name} 후보와 단일화하라는 요구가 거세다. "이대로면 어부지리를 준다."`,
     ch: () => [
       ['여론조사 방식 단일화를 제안한다', '도박 · 이기면 상대 사퇴', (el) => { const t = unifyTarget(el); if (chance(clamp(0.45 + (S.fame - 40) / 150, 0.2, 0.85))) { el.my += baseVote(t.party, el.place.L) * 0.6; el.cands = el.cands.filter((c) => c !== t); return `단일화 여론조사에서 이겼다. ${t.name} 후보가 사퇴하고 지지를 선언했다.`; } el.my -= 1.5; return '룰 협상만 하다 결렬됐다. 서로 감정만 상했다.'; }],
       ['완주를 선언한다', '변화 없음', () => '"끝까지 간다"고 못박았다.'],
@@ -641,7 +646,7 @@ function scrFinale() {
   return `${bar()}<div class="pad">${card('선거 전날', '<p>공식 선거운동 마지막 날. 자정이면 마이크가 꺼진다. 마지막 유세를 어디에 쓸 것인가.</p>')}
     <button class="row act" data-a="finale" data-v="safe"><i>${ic('house')}</i><div><b>본거지에서 굳힌다</b><span>확실한 소폭 상승</span></div></button>
     <button class="row act" data-a="finale" data-v="swing"><i>${ic('target')}</i><div><b>취약 지역에 총력전</b><span>도박. 크게 오르거나 헛심</span></div></button>
-    <button class="row act" data-a="finale" data-v="nonstop"><i>${ic('clock')}</i><div><b>48시간 무박 유세</b><span>미니게임 · 체력 −15</span></div></button></div>`;
+    <button class="row act" data-a="finale" data-v="nonstop"><i>${ic('clock')}</i><div><b>48시간 무박 유세</b><span>${miniLive() ? '미니게임 · ' : ''}체력 −15</span></div></button></div>`;
 }
 (() => {
   const elDone0 = H.elDone;
@@ -659,8 +664,8 @@ function scrFinale() {
       const debDue = (el.type === 'pres' ? el.round === 3 || el.round === 6 : el.round === 2) && !el.debDone[el.round];
       if (el.round >= 1 && el.round < el.rounds && !el.evDone[el.round]) {
         el.evDone[el.round] = true;
-        const pool = CAMP_EVENTS.filter((e) => !(el.evUsed || []).includes(e.id) && (!e.cond || e.cond(el)));
-        if (pool.length && chance(0.55)) { el.ev = pick(pool); (el.evUsed = el.evUsed || []).push(el.ev.id); fx('flash'); return show(scrCampEvent); }
+        const pool = CAMP_EVENTS.filter((e) => !(el.evUsed || []).includes(e.id) && !(S.campPrev || []).includes(e.id) && (!e.cond || e.cond(el)));
+        if (pool.length && chance(0.55)) { el.ev = pick(pool); (el.evUsed = el.evUsed || []).push(el.ev.id); (S.campCur = S.campCur || []).push(el.ev.id); fx('flash'); return show(scrCampEvent); }
       }
       if (el.round >= el.rounds && !debDue && !el.finale) return show(scrFinale);
       elNext();
@@ -687,7 +692,7 @@ function scrFinale() {
       const done = (score) => {
         resetD();
         let d, text;
-        if (v === 'safe') { d = 0.8; text = '고향 시장 한복판에서 마지막 마이크를 잡았다. 익숙한 얼굴들이 끝까지 자리를 지켰다.'; }
+        if (v === 'safe') { d = 0.8; text = '가장 익숙한 시장 한복판에서 마지막 마이크를 잡았다. 익숙한 얼굴들이 끝까지 자리를 지켰다.'; }
         else if (v === 'swing') { if (chance(0.5)) { d = 2.5; text = '가장 약한 동네에서 뜻밖의 환대를 받았다.'; } else { d = -0.5; text = '유세장은 썰렁했다. 시간만 썼다.'; } }
         else { mod('sta', -15); d = r1((score - 30) / 22); text = score >= 70 ? '이틀 밤을 새워 모든 동을 돌았다. 자정 직전, 목이 완전히 나갔다.' : score >= 40 ? '마흔 시간쯤 버텼다. 마지막 유세는 수행팀이 대신 외쳤다.' : '새벽 세 시, 유세차 안에서 잠들어 버렸다.'; }
         el.my += d;

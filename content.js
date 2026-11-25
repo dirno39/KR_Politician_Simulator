@@ -80,7 +80,7 @@ ACTIONS.push(
 /* ───────── 선거운동 추가 행동 ───────── */
 CAMP.push(
   { id: 'celeb', name: '유명 인사 지원 유세', desc: '당내 입지 기반', need: () => S.standing >= 30 || S.fame >= 50,
-    run() { return [1.2 + S.standing / 60, '당 대표와 인기 연예인이 유세차에 함께 올랐다.']; } },
+    run() { return [1.2 + S.standing / 60, S.leader ? '인기 연예인과 지역 원로들이 유세차에 함께 올랐다.' : '당 지도부와 인기 연예인이 유세차에 함께 올랐다.']; } },
   { id: 'alley', name: '골목 자전거 유세', desc: '체력 기반 · 호감도 +',
     run() { mod('sta', -6); mod('favor', 1); return [1.2 + S.st.sta / 150, '자전거를 타고 골목마다 누볐다.']; } },
   { id: 'letter', name: '손편지 공보물', desc: '지력·매력 기반',
@@ -88,7 +88,7 @@ CAMP.push(
   { id: 'unify', name: '후보 단일화 협상', desc: '정치력 55 판정 · 성공 시 군소 후보 사퇴', need: () => !!unifyTarget(T.el),
     run(el) {
       const t = unifyTarget(el);
-      if (S.st.pol + ri(-15, 15) >= 55) { const gain = baseVote(t.party, el.place.L) * 0.6; el.cands = el.cands.filter((c) => c !== t); el.my += gain; return [0, `${t.name} 후보가 사퇴하고 당신 지지를 선언했다.`]; }
+      if (judge('pol', 55)) { const gain = baseVote(t.party, el.place.L) * 0.4; el.cands = el.cands.filter((c) => c !== t); el.my += gain; return [0, `${t.name} 후보가 사퇴하고 당신 지지를 선언했다.`]; }
       return [-1, `${t.name} 후보와의 단일화 협상이 결렬됐다. 지분 다툼만 보도됐다.`];
     } },
   { id: 'hunger', name: '삭발·단식 배수진', desc: '도박. 결집이냐 역풍이냐', need: () => T.el && T.el.round >= 2,
@@ -206,7 +206,7 @@ EVENTS.push(
       ['쓴소리를 한다', '호감도 +, 당내 입지 −', () => { mod('favor', 4); gainStanding(-5); mod('fame', 2); return '있는 그대로 말했다. 대통령의 표정이 굳었다.'; }],
       ['듣기 좋은 말을 한다', '당내 입지 +', () => { gainStanding(5); mod('favor', -2); return '"잘하고 계십니다." 대통령이 흡족해했다.'; }],
     ] },
-  { id: 'ai_forum', cond: () => true, title: 'AI와 일자리 토론회',
+  { id: 'ai_forum', cond: () => S.role !== 'president', title: 'AI와 일자리 토론회',
     text: () => 'AI가 일자리를 얼마나 대체할지를 두고 대형 토론회가 열린다. 발제를 맡아 달라는 요청이 왔다.',
     ch: [
       ['발제를 맡는다', '지력 60 판정', () => { if (judge('int', 60)) { mod('fame', 4); mod('favor', 2); grow('int', 1); return '구체적 대안을 내놨다는 평가를 받았다.'; } mod('favor', -2); return '원론만 되풀이했다는 평가를 받았다.'; }],
@@ -283,7 +283,7 @@ const BREAKING = [
       ['중재에 나선다', '정치력 60 판정', () => { if (judge('pol', 60)) { gainStanding(8); mod('fame', 3); return '양쪽을 한 테이블에 앉혔다. "해결사"라는 별명이 붙었다.'; } gainStanding(-5); return '양쪽 모두에게 박쥐라는 말을 들었다.'; }],
     ] },
   { id: 'fanclub', cond: () => S.fame >= 20 && S.fame < 70, title: '팬클럽 결성',
-    text: () => `온라인에 "${S.name}을 사랑하는 사람들" 모임이 생겼다. 회원이 일주일 만에 만 명을 넘겼다.`,
+    text: () => `온라인에 "${josa(S.name, '을/를')} 사랑하는 사람들" 모임이 생겼다. 회원이 일주일 만에 만 명을 넘겼다.`,
     run() { mod('fame', 5); mod('favor', 2); } },
   { id: 'fake', cond: () => S.fame >= 30, title: '가짜뉴스 확산',
     text: () => '당신에 대한 근거 없는 소문이 유튜브 채널 여러 곳에서 동시에 퍼지고 있다.',
@@ -293,16 +293,16 @@ const BREAKING = [
       ['팩트체크 영상을 낸다', '지력 55 판정', () => { if (judge('int', 55)) { mod('favor', 3); mod('fame', 2); return '조목조목 반박한 영상이 원본보다 많이 조회됐다.'; } mod('favor', -3); return '해명 영상이 오히려 소문을 키웠다.'; }],
       ['무시한다', '호감도 −', () => { mod('favor', -4); return '대응하지 않았다. 소문은 사실처럼 굳어졌다.'; }],
     ] },
-  { id: 'poll_star', cond: () => S.fame >= 60 && S.role !== 'president', title: '차기 주자 여론조사',
+  { id: 'poll_star', cond: () => S.fame >= 60 && S.role !== 'president' && !S.exPres && !S.rec.wins.pres, title: '차기 주자 여론조사',
     text: () => `차기 대선 주자 적합도 조사에 ${S.name}의 이름이 처음 올랐다. 단숨에 3위다.`,
     run() { mod('fame', 6); gainStanding(4); } },
-  { id: 'sports', cond: () => true, title: '월드컵 8강 진출',
+  { id: 'sports', cond: () => S.year % 4 === 2 && S.half === 1, title: '월드컵 8강 진출',
     text: () => '축구 대표팀이 월드컵 8강에 올랐다. 광화문에 30만 명이 모였다. 정치 뉴스가 사라졌다.',
     run() { mod('approval', 3); } },
   { id: 'pandemic', cond: () => !S.flagPandemic, title: '신종 감염병 확산',
     text: () => '신종 감염병이 지역사회로 번지고 있다. 정부가 위기 경보를 최고 단계로 올렸다.',
     run() { S.flagPandemic = true; mod('approval', -4); if (['city', 'metro', 'gov'].includes(S.role)) { if (judge('int', 58)) { mod('favor', 6); mod('fame', 4); T.brkExtra = '선제적 방역 조치가 모범 사례로 보도됐다.'; } else { mod('favor', -5); T.brkExtra = '초기 대응이 늦었다는 비판을 받았다.'; } } } },
-  { id: 'flood', cond: () => S.role !== 'abroad', title: `연고지 수해`,
+  { id: 'flood', cond: () => S.role !== 'abroad' && S.half === 2, title: `연고지 수해`,
     text: () => `${REGIONS[S.home]} 지역에 기록적 폭우가 쏟아져 수백 가구가 침수됐다.`,
     run() {},
     ch: [
@@ -335,7 +335,7 @@ function rollBreaking() {
   const pool = BREAKING.filter((b) => !S.brkUsed.includes(b.id) && b.cond());
   if (!pool.length) return null;
   const b = pick(pool);
-  S.brkUsed.push(b.id); if (S.brkUsed.length > 7) S.brkUsed.shift();
+  S.brkUsed.push(b.id); // 한 판에 같은 속보는 한 번만
   return b;
 }
 function showBreaking(b) {
@@ -414,7 +414,7 @@ function scrReport() {
   if (r.kind === 'general') {
     const order = Object.keys(r.seats).sort((a, b) => r.seats[b] - r.seats[a]);
     body = `${hemicycle(r.seats)}<p class="rp-big">${PARTIES[r.top].name} <b>${r.seats[r.top]}</b>석</p>
-      <p class="rp-sub">원내 제1당 · ${r.over ? '단독 과반 확보' : '과반 미달'} · ${r.top === S.w.ruling ? '여대야소' : '여소야대'}</p>
+      <p class="rp-sub">원내 제1당 · ${r.over ? '단독 과반 확보' : '과반 미달'} · ${(r.seats[S.w.ruling] || 0) >= 151 ? '여대야소' : '여소야대'}</p>
       <ul class="rp-list">${order.map((p) => `<li><i style="background:${PARTIES[p].color}"></i><span>${PARTIES[p].name}</span><b>${r.seats[p]}</b></li>`).join('')}</ul>`;
   } else if (r.kind === 'pres') {
     const w = r.rows[0];
@@ -585,10 +585,10 @@ Object.assign(H, {
     mod('funds', -30); mod('fame', 6);
     if (old) { mod('favor', -3); S.rec.switches++; (S.exParties = S.exParties || []).push(old); }
     if (old && S.w.seats[old] != null) S.w.seats[old] = Math.max(0, S.w.seats[old] - n);
-    S.myParty = { name, ideo: Math.round(clamp(S.ideology, -70, 70)), color: '#0f9d8a', kind: 'center', seats: n, desc: `${S.name} 대표가 창당`, base: r1(clamp(3 + n * 0.8 + S.fame * 0.06, 5, 18)) };
+    S.myParty = { name, ideo: Math.round(clamp(S.ideology, -70, 70)), color: '#0f9d8a', kind: 'center', seats: n, born: S.turn, desc: `${S.name} 대표가 창당`, base: r1(clamp(3 + n * 0.8 + S.fame * 0.06, 5, 18)) };
     PARTIES.mine = S.myParty; S.w.seats.mine = n + (S.role === 'mp' ? 1 : 0);
     S.party = 'mine'; S.leader = true; S.rec.leader = true; S.rec.founder = true; S.standing = 100; S.mainstream = true; S.offerKey = '';
-    log(`${name}을 창당하고 초대 대표가 됐다. 현역 의원 ${n}명이 합류했다.`);
+    log(`${josa(name, '을/를')} 창당하고 초대 대표가 됐다. 현역 의원 ${n}명이 합류했다.`);
     T.lines = [`<b>${name}</b> 창당대회. 당기를 넘겨받아 힘껏 흔들었다.`,
       n >= 8 ? `현역 의원 <b>${n}명</b>이 함께했다. 단숨에 원내 제3세력이다.` : n >= 1 ? `현역 의원 <b>${n}명</b>이 합류했다. 오겠다던 사람의 절반은 끝내 나타나지 않았다.` : '현역 의원은 한 명도 따라오지 않았다. 단상 뒤가 휑했다.',
       `정당 기본표 약 ${Math.round(S.myParty.base)}%에서 출발한다. 이제 공천은 당신이 준다.`];

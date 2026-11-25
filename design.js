@@ -174,7 +174,7 @@ function scrBreaking() {
   const b = T.brk;
   return `${bar()}<div class="pad"><section class="brk2"><div class="brk2-top"><b>속보</b><span>BREAKING NEWS</span><em>${S.year}.${S.half === 1 ? '03' : '09'}</em></div>
     <h2>${b.title}</h2><p>${b.text()}</p>${T.brkExtra ? `<p>${T.brkExtra}</p>` : ''}${deltas()}
-    <div class="brk2-tick"><span>${b.title} · 정치권 긴급 대응 · 여야 지도부 비상 회의 소집 · ${b.title} · 시민 반응 엇갈려 · </span></div></section>
+    <div class="brk2-tick"><span>${b.title} · ${b.tick || '관련 소식이 이어지고 있습니다'} · ${b.title} · ${b.tick || '관련 소식이 이어지고 있습니다'} · </span></div></section>
     ${b.ch ? `<p class="ask">어떻게 하시겠습니까?</p>${choiceRows(b.ch, 'brkChoose')}` : btn('brkOk', '', '확인', 'primary')}</div>`;
 }
 function scrCampEvent() {
@@ -188,7 +188,7 @@ function scrNom() {
   const map = { direct: ['단수공천', 'ok', `공천관리위원회는 ${el.place.name} 선거구 후보로 귀하를 단수 추천하기로 의결하였습니다.`], primaryWin: ['경선 승리', 'ok', '경선에 부쳐졌고, 당원 투표와 여론조사를 합산한 결과 귀하가 근소하게 승리하였습니다.'], primaryLose: ['경선 패배', 'no', '경선 결과 귀하는 후보로 선출되지 못하였습니다. 경선에 참여한 사람은 같은 선거구에 출마할 수 없습니다.'], cutoff: ['컷오프', 'no', '공천 심사 결과 귀하는 경선 대상에서 제외되었음을 알려 드립니다.'] }[n];
   const foot = n === 'direct' || n === 'primaryWin' ? btn('elStart', '', '선거운동 시작', 'primary')
     : n === 'primaryLose' ? btn('elConcede', '', '결과에 승복한다', 'primary')
-    : `${btn('elConcede', '', '승복한다 (당내 입지 +5)', 'primary')}${btn('elIndep', '', '탈당 후 무소속 출마 (호감도 −5)')}`;
+    : `${el.alt ? btn('elAlt', '', `전략공천을 받아들인다: ${el.alt.name} (${leanLabel(el.alt.L)})`, 'primary') : ''}${btn('elConcede', '', '승복한다 (당내 입지 +5)', el.alt ? '' : 'primary')}${btn('elIndep', '', '탈당 후 무소속 출마 (호감도 −5)')}`;
   return `${bar()}<div class="pad"><section class="cert"><p class="cert-k">${PARTIES[S.party].name} 공천관리위원회</p><h2>공천 심사 결과 통지</h2><div class="rule"></div>
     <p class="cert-to">${esc(S.name)} 귀하</p><p>${map[2]}</p><p class="muted small">사전 공천 가능성 ${el.np}%</p><div class="seal ${map[1]}">${map[0]}</div></section>${foot}</div>`;
 }
@@ -198,10 +198,10 @@ const BALLOT_NO = { simin: 1, bosu: 2, hyuk: 3, nodong: 4, gonghwa: 5, mine: 6 }
 const VOTERS = { general: 118000, city: 262000, metro: 2300000, gov: 2300000, pres: 33800000 };
 function castTicker(el) {
   const nm = () => SURNAMES[Math.floor(Math.random() * SURNAMES.length)] + GIVEN[Math.floor(Math.random() * GIVEN.length)];
-  const st = ['당선 확실', '유력', '경합', '당선', '초접전'];
+  const st = ['유력', '경합', '우세', '초접전', '개표 중'];
   const pool = (el.type === 'general' ? GENERAL_DISTRICTS : LOCAL_SEATS).filter((d) => d.name !== el.place.name);
   const items = [];
-  for (let i = 0; i < 7; i++) { const d = pool[Math.floor(Math.random() * pool.length)], p = Math.random() < 0.5 ? 'simin' : 'bosu'; items.push(el.type === 'pres' ? `${Object.values(REGIONS)[i * 2]} 개표율 ${Math.round(20 + Math.random() * 70)}%` : `${d.name} ${nm()}(${PARTIES[p].name}) ${st[Math.floor(Math.random() * st.length)]}`); }
+  for (let i = 0; i < 7; i++) { const d = pool.splice(Math.floor(Math.random() * pool.length), 1)[0] || el.place, p = Math.random() < 0.5 ? 'simin' : 'bosu'; items.push(el.type === 'pres' ? `${Object.values(REGIONS)[i * 2]} 개표율 ${Math.round(20 + Math.random() * 70)}%` : `${d.name} ${nm()}(${PARTIES[p].name}) ${st[Math.floor(Math.random() * st.length)]}`); }
   return items.join('  ·  ');
 }
 function castShell(el, live) {
@@ -303,7 +303,7 @@ function mini(kind, title, cb) {
   if (TEST || !OPTS.mini) return cb(rint(25, 90));
   const m = (T.mg = { kind, title, cb, done: false, timers: [] });
   paint(scrMini());
-  if (kind === 'timing') { m.pool = SPEECH.slice().sort(() => Math.random() - 0.5).slice(0, 3).sort((x, y) => x.length - y.length); m.results = []; m.timers.push(setTimeout(() => wordsRound(m, 0), 400)); }
+  if (kind === 'timing') { m.pool = SPEECH.slice().sort(() => Math.random() - 0.5).slice(0, 3).sort((x, y) => x.length - y.length); m.results = []; m.timers.push(setTimeout(() => wordsRound(m, 0), 1600)); }
   if (kind === 'tap') whackStart(m);
   if (kind === 'memory') m.timers.push(setTimeout(() => memRound(m, 0), 400));
 }
@@ -332,7 +332,7 @@ function finishMini(score) {
   const g = m.score >= 85 ? 3 : m.score >= 60 ? 2 : m.score >= 35 ? 1 : 0;
   paint(`<div class="mg"><p class="seq-k">RESULT</p><h1>${m.title}</h1><div class="rule"></div>
     <div class="mg-grade g${g}">${JUDGE_KO[g]}</div><p class="mg-num">${m.score}<small>점</small></p>
-    <p class="mg-how">효과 배율 <b>×${miniMul(m.score).toFixed(1)}</b></p>${btn('mgDone', '', '계속', 'primary')}</div>`);
+    <p class="mg-how">효과 <b>${Math.round(miniMul(m.score) * 100)}%</b> 반영</p>${btn('mgDone', '', '계속', 'primary')}</div>`);
   if (g === 3) fx('confetti');
 }
 // 연설: 문장 완성
@@ -456,11 +456,11 @@ function scrDistricts() {
   const grp = DGROUPS.find((g) => g.id === T.dg);
   const leanCls = (L) => ['l-2', 'l-1', 'l0', 'l1', 'l2'][L + 2];
   const item = (d) => {
-    const lim = S.streak && S.streak.name === d.name && S.streak.count >= 3 && d.type !== 'general';
+    const lim = termLimited(d);
     const np = nomProb(d), cur = S.seat && S.seat.name === d.name;
     return `<button class="dcard" data-a="district" data-v="${d.i}"${lim ? ' disabled' : ''}>
       <span class="dtop"><b>${d.name}</b>${cur ? '<em>현직</em>' : ''}<i class="lean ${leanCls(d.L)}">${leanLabel(d.L)}</i></span>
-      <span class="dmeta">${lim ? '3연임 제한으로 출마할 수 없다' : `<span>${np == null ? '무소속 출마' : `공천 <b>${np}%</b>`}</span><span>본선 ${stars(d)}</span><span>기반 <b>${Math.round(baseOf(d.region))}</b></span>`}</span></button>`;
+      <span class="dmeta">${lim ? '연임 제한: 12년 안에 이미 세 번 당선됐다' : `<span>${np == null ? '무소속 출마' : `공천 <b>${np}%</b>`}</span><span>본선 ${stars(d)}</span><span>기반 <b>${Math.round(baseOf(d.region))}</b></span>`}</span></button>`;
   };
   const body = grp.regions.map((r) => { const ds = list.filter((d) => d.region === r); return ds.length ? `<h3 class="dreg">${REGIONS[r]}${r === S.home ? ' <small>연고지</small>' : ''}</h3>${ds.map(item).join('')}` : ''; }).join('');
   return `${bar()}<div class="pad"><h2 class="h">출마 지역 선택</h2>

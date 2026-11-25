@@ -9,20 +9,20 @@ const MINI_STAT = { timing: 'spk', tap: 'sta', memory: 'int' };
 function miniLive() { return !TEST && OPTS.mini && (T.mgForce || (T.el && T.el.type === 'pres')); }
 const _miniPlay = mini;
 mini = function (kind, title, cb) {
-  if (miniLive()) { T.mgForce = false; return _miniPlay(kind, title, cb); }
-  T.mgForce = false;
+  const live = miniLive(); T.lastLive = live; T.mgForce = false;
+  if (live) return _miniPlay(kind, title, cb);
   cb(Math.round(clamp(S.st[MINI_STAT[kind]] + ri(-22, 22), 5, 100)));
 };
 const _hint = hint;
 hint = function (text) { return _hint(miniLive() ? text : text.replace('미니게임 · ', '')); };
-miniTag = function (score) { return miniLive() || T.mgShown ? `<span class="tw ${score >= 60 ? 'up' : score >= 35 ? 'mid' : 'down'}">${miniLabel(score)} ${score}점</span> ` : ''; };
+miniTag = function (score) { return T.lastLive ? `<span class="tw ${score >= 60 ? 'up' : score >= 35 ? 'mid' : 'down'}">${miniLabel(score)} ${score}점</span> ` : ''; };
 
 /* ───────── 약점 게이지 ───────── */
 KEY_NAME.dirt = '약점';
 ROLE_NAME.jail = '수감 중'; ROLE_COL.jail = '#5a2a2a';
 function dirt(n, tag) {
   S.dirt = r1(clamp((S.dirt || 0) + n, 0, 100));
-  if (n > 0) { (S.dirtLog = S.dirtLog || []).push(tag); if (S.dirtLog.length > 8) S.dirtLog.shift(); T.d.dirt = r1((T.d.dirt || 0) + n); S.rec.dirtMax = Math.max(S.rec.dirtMax || 0, S.dirt); }
+  if (n > 0) { if (n >= (S.dirtTopN || 0)) { S.dirtTop = tag; S.dirtTopN = n; } (S.dirtLog = S.dirtLog || []).push(tag); if (S.dirtLog.length > 8) S.dirtLog.shift(); T.d.dirt = r1((T.d.dirt || 0) + n); S.rec.dirtMax = Math.max(S.rec.dirtMax || 0, S.dirt); }
 }
 function dirtWord() { const d = S.dirt || 0; return d < 8 ? '깨끗함' : d < 25 ? '뒷말이 도는 정도' : d < 45 ? '위험 수위' : d < 70 ? '시한폭탄' : '언제 터져도 이상하지 않다'; }
 function dirtGauge() { return `<div class="gauge dirtg"><span>약점</span><div class="track"><div class="fill" style="${fillStyle('g:dirt', clamp(S.dirt || 0, 0, 100), '#8e241d')}"></div></div><b>${Math.round(S.dirt || 0)}</b></div><p class="muted small">${dirtWord()}${S.favorCap < 100 ? ` · 전과로 호감도 상한 ${Math.round(S.favorCap)}` : ''}${S.banUntil > S.turn ? ` · 피선거권 제한 ${S.banUntil - S.turn}턴 남음` : ''}</p>`; }
@@ -166,9 +166,9 @@ Object.assign(H, {
       const vd = VERDICTS[tier];
       applyVerdict(tier, years);
       steps.push({ k: '선고', title: tier === 4 ? `징역 ${years}년` : vd.title, tone: 'bad', fx: 'shake', lines: [vd.line, `국민의 기억은 오래간다. 호감도 상한이 ${Math.round(S.favorCap)}으로 내려갔다.`] });
-      log(`${c.tags[0] || '정치자금법 위반'} 등으로 ${tier === 4 ? `징역 ${years}년을` : vd.title.replace('<br>', ' ') + '을'} 선고받았다.`);
+      log(`${S.dirtTop || c.tags[0] || '정치자금법 위반'} 등으로 ${tier === 4 ? `징역 ${years}년을` : vd.title.replace('<br>', ' ') + '을'} 선고받았다.`);
     }
-    S.dirt = r1(S.dirt * (tier === 0 ? 0.6 : 0.3)); S.dirtLog = []; S.lastCase = S.turn; S.pendingCase = null;
+    S.dirt = r1(S.dirt * (tier === 0 ? 0.6 : 0.3)); S.dirtLog = []; S.dirtTop = null; S.dirtTopN = 0; S.lastCase = S.turn; S.pendingCase = null;
     runSeq(steps, startTurn);
   },
   jail(v) {
@@ -213,9 +213,9 @@ const MAND_GAIN = {
 };
 function pick3(arr) { const p = arr.slice(), o = []; for (let i = 0; i < 3 && p.length; i++) o.push(p.splice(Math.floor(rnd() * p.length), 1)[0]); return o; }
 function showSetup() {
-  if (S.role === 'mp') { T.setupOpts = pick3(BILLS); return show(scrCommittee); }
-  if (S.role === 'president') { T.cabI = 0; S.cab = {}; T.cabNames = CAB_POSTS.map(() => CAB_TYPES.map(() => npcName())); return show(scrCabinet); }
-  T.setupOpts = pick3(PROJECTS); show(scrProject);
+  if (S.role === 'mp') { T.setupOpts = pick3(BILLS.filter((b) => !(S.rec.done || []).includes(b))); return show(scrCommittee); }
+  if (S.role === 'president') { T.cabI = 0; S.cab = {}; const nm = uniqNames(CAB_POSTS.length * CAB_TYPES.length); T.cabNames = CAB_POSTS.map((_, i) => nm.slice(i * 3, i * 3 + 3)); return show(scrCabinet); }
+  T.setupOpts = pick3(PROJECTS.filter((b) => !(S.rec.done || []).includes(b))); show(scrProject);
 }
 function scrCommittee() {
   return `${bar()}<div class="pad">${card('상임위원회 배정', `<p>${S.rec.wins.mp}선 의원 ${esc(S.name)}. 4년 동안 일할 상임위를 고른다.</p>`)}
@@ -244,7 +244,7 @@ function setupDone(msg) { S.needSetup = false; log(msg); startTurn(); }
 Object.assign(H, {
   committee(v) { S.committee = v; show(scrBill); },
   billPick(v) { const name = T.setupOpts[+v]; S.mand = { kind: 'bill', items: [{ name, prog: 0 }] }; setupDone(`${(COMMITTEES.find((c) => c.id === S.committee) || COMMITTEES[0]).name}에 배정됐고, 「${name}」을 대표 법안으로 내걸었다.`); },
-  projectPick(v) { const name = T.setupOpts[+v]; S.mand = { kind: 'project', items: [{ name, prog: 0 }] }; setupDone(`${name}을 임기 핵심 사업으로 내걸었다.`); },
+  projectPick(v) { const name = T.setupOpts[+v]; S.mand = { kind: 'project', items: [{ name, prog: 0 }] }; setupDone(`${josa(name, '을/를')} 임기 핵심 사업으로 내걸었다.`); },
   cabPick(v) {
     S.cab[CAB_POSTS[T.cabI].id] = v; if (v === 'unity') gainStanding(-5);
     T.cabI++;
@@ -255,7 +255,7 @@ Object.assign(H, {
   tasksDone() {
     if (T.taskSel.length !== 3) return;
     S.mand = { kind: 'tasks', items: T.taskSel.map((i) => ({ name: TASKS[i].name, dom: TASKS[i].dom, prog: 0 })) };
-    setupDone(`내각을 꾸리고 국정과제로 ${S.mand.items.map((t) => t.name).join(', ')}을 내걸었다.`);
+    setupDone(`내각을 꾸리고 국정과제로 ${S.mand.items.map((t) => t.name).join(', ')}${josa(S.mand.items[2].name, '을/를').slice(S.mand.items[2].name.length)} 내걸었다.`);
   },
 });
 function mandateAdd(n, dom) {
@@ -263,9 +263,10 @@ function mandateAdd(n, dom) {
   const it = m.items.find((x) => x.prog < 100 && (!dom || x.dom === dom)); if (!it) return '';
   it.prog = Math.min(100, Math.round(it.prog + n));
   if (it.prog < 100) return '';
+  (S.rec.done = S.rec.done || []).push(it.name);
   if (m.kind === 'bill') { S.rec.billsPassed = (S.rec.billsPassed || 0) + 1; mod('favor', 5); mod('fame', 5); log(`대표 발의한 「${it.name}」이 본회의를 통과했다.`); return ` <span class="tw up">업적</span> 「${it.name}」이 본회의를 통과했다. 법안에 당신의 이름이 붙어 불린다.`; }
-  if (m.kind === 'project') { S.rec.projects = (S.rec.projects || 0) + 1; modBase(S.seat.region, 12); mod('fame', 6); mod('favor', 4); log(`${it.name}을 완수했다.`); return ` <span class="tw up">업적</span> ${it.name} 준공식. 테이프를 자르는 사진이 지역 신문 1면에 실렸다.`; }
-  S.rec.tasksDone = (S.rec.tasksDone || 0) + 1; mod('approval', 3); log(`국정과제 '${it.name}'을 완수했다.`);
+  if (m.kind === 'project') { S.rec.projects = (S.rec.projects || 0) + 1; modBase(S.seat.region, 12); mod('fame', 6); mod('favor', 4); log(`${josa(it.name, '을/를')} 완수했다.`); return ` <span class="tw up">업적</span> ${it.name} 준공식. 테이프를 자르는 사진이 지역 신문 1면에 실렸다.`; }
+  S.rec.tasksDone = (S.rec.tasksDone || 0) + 1; mod('approval', 3); log(`국정과제 '${it.name}'${josa(it.name, '을/를').slice(it.name.length)} 완수했다.`);
   return ` <span class="tw up">업적</span> 국정과제 '${it.name}' 완수.`;
 }
 function mandateTick(id) {
@@ -275,7 +276,7 @@ function mandateTick(id) {
   if (S.role === 'mp') { if (S.committee === 'law' && (id === 'question' || id === 'audit')) mod('fame', 2); if (S.committee === 'fin' && id === 'budget') modBase(S.seat.region, 3); }
   return mandateAdd(g);
 }
-function taskProgress(label) { return S.mand && S.mand.kind === 'tasks' ? mandateAdd(40 + (S.cab && S.cab[label] === 'pro' ? 12 : 0), label) : ''; }
+function taskProgress(label) { return S.mand && S.mand.kind === 'tasks' ? mandateAdd(25 + (S.cab && S.cab[label] === 'pro' ? 10 : 0), label) : ''; }
 function cabBonus(label, minority) { const t = S.cab && S.cab[label]; return t === 'pro' ? 12 : t === 'unity' && minority ? 10 : 0; }
 function mandateClose() {
   const m = S.mand; if (!m) return;
@@ -299,7 +300,7 @@ function officeTick(notes) {
     const loyal = Object.values(S.cab).filter((v) => v === 'loyal').length;
     if (loyal) { mod('approval', 0.4 * loyal); if (chance(0.05 * loyal)) { mod('approval', -5); dirt(4, '측근 비리 연루'); notes.push('측근 장관의 비리 의혹이 터졌다. 임명권자의 책임론이 인다.'); } }
   }
-  if (!S.pendingCase && !['president', 'jail', 'abroad'].includes(S.role) && (S.dirt || 0) >= 30 && S.turn - (S.lastCase || -99) >= 6) {
+  if (!S.pendingCase && !['president', 'jail', 'abroad'].includes(S.role) && (S.dirt || 0) >= 25 && S.turn - (S.lastCase || -99) >= 6) {
     // 약점이 쌓일수록 수사 확률이 가파르게 오른다 (40이면 턴당 5%, 60이면 12%, 80이면 18%)
     const p = ((S.dirt - 25) / 300) * (S.party && S.party === S.w.ruling ? 0.7 : 1.3) * (S.exPres ? 1.6 : 1);
     if (chance(p)) { S.pendingCase = { dirt: S.dirt }; notes.push('<b>검찰이 움직인다는 소문이 돈다.</b>'); }

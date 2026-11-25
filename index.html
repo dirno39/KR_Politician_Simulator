@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
   :root {
-    --bg: #f3f1ec; --paper: #ffffff; --ink: #1a1c22; --muted: #6b6f7a; --line: #e2dfd7;
+    --bg: #f3f1ec; --paper: #ffffff; --ink: #1a1c22; --muted: #5f636d; --line: #e2dfd7;
     --navy: #14213d; --accent: #c8553d; --up: #1f8a5b; --down: #c0392b; --gold: #b8860b; --goldl: #f2c14e;
     --serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
   }
@@ -37,10 +37,10 @@
 
   /* 화면 전환: 요소가 차례로 떠오른다 */
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  #app:not(.still) .pad > * { animation: rise .32s ease-out both; }
-  #app:not(.still) .pad > *:nth-child(2) { animation-delay: .04s; } #app:not(.still) .pad > *:nth-child(3) { animation-delay: .08s; }
-  #app:not(.still) .pad > *:nth-child(4) { animation-delay: .12s; } #app:not(.still) .pad > *:nth-child(5) { animation-delay: .16s; }
-  #app:not(.still) .pad > *:nth-child(n+6) { animation-delay: .2s; }
+  #app:not(.still) .pad > * { animation: rise .2s ease-out both; }
+  #app:not(.still) .pad > *:nth-child(2) { animation-delay: .02s; } #app:not(.still) .pad > *:nth-child(3) { animation-delay: .04s; }
+  #app:not(.still) .pad > *:nth-child(4) { animation-delay: .06s; } #app:not(.still) .pad > *:nth-child(5) { animation-delay: .08s; }
+  #app:not(.still) .pad > *:nth-child(n+6) { animation-delay: .1s; }
   @keyframes grow { from { width: var(--from); } to { width: var(--to); } }
   @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: none; opacity: 1; } }
 
@@ -101,7 +101,7 @@
   .dl.up { background: #e3f3ea; color: var(--up); font-weight: 600; } .dl.down { background: #fae6e3; color: var(--down); font-weight: 600; }
   .tw { font-size: .72rem; font-weight: 700; color: #fff; border-radius: 4px; padding: 1px 6px; margin-right: 4px; } .tw.up { background: var(--up); } .tw.down { background: var(--down); }
   .row.hot { border-width: 1.5px; border-color: var(--navy); }
-  .dl.title { background: var(--navy); color: #fff; font-size: .86rem; padding: 4px 12px; }
+  .dl.ttl { background: var(--navy); color: #fff; font-size: .86rem; padding: 4px 12px; }
 
   .title { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 32px 24px; background: radial-gradient(120% 60% at 80% 0%, #dfe5f3, transparent 60%), var(--bg); }
   .title h1 { font-family: var(--serif); font-size: 3.2rem; line-height: 1.12; letter-spacing: -.03em; color: var(--navy); animation: rise .6s both; }
@@ -174,7 +174,7 @@
   .hist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: .86rem; }
   .hist b { display: block; font-size: .74rem; color: var(--muted); font-weight: 500; }
   .end h1 { font-family: var(--serif); font-size: 2.2rem; color: var(--navy); } .score { font-size: 2.4rem; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; }
-  .dex { display: flex; flex-wrap: wrap; gap: 6px; } .dex span { font-size: .82rem; padding: 5px 11px; border-radius: 99px; border: 1px dashed #c9c5ba; color: #b0ab9e; }
+  .dex { display: flex; flex-wrap: wrap; gap: 6px; } .dex span { font-size: .82rem; padding: 5px 11px; border-radius: 99px; border: 1px dashed #c9c5ba; color: #8a8578; }
   .dex .got { border: 1px solid var(--navy); background: var(--navy); color: #fff; }
 
   /* 홈: 상태는 한 줄, 일정이 주인공 */
@@ -298,7 +298,7 @@
   .ev-kind { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 5px; font-size: .7rem; font-weight: 700; letter-spacing: .08em; padding: 5px 10px 5px 12px; border-bottom-left-radius: 12px; background: var(--navy); color: #fff; } .ev-kind .ic { font-size: 14px; }
   .ev-news { background: #fbf8f0; border: 1px solid #d9d2bf; }
   .ev-mast { display: flex; align-items: baseline; gap: 8px; border-bottom: 3px double var(--ink); padding-bottom: 6px; margin-right: 64px; } .ev-mast b { font-family: var(--serif); font-weight: 900; font-size: 1.05rem; letter-spacing: .2em; } .ev-mast span { font-size: .7rem; color: var(--muted); }
-  .ev-news h2 { font-size: 1.6rem; } .ev-lede::first-letter { font-family: var(--serif); font-weight: 900; font-size: 2.3em; float: left; line-height: .95; margin: 4px 6px 0 0; color: var(--stamp); }
+  .ev-news h2 { font-size: 1.6rem; }
   .ev-phone { background: linear-gradient(160deg, #1a2238, #0e1424); color: #eef0f6; } .ev-phone .ev-kind { background: #2f3a63; }
   @keyframes ring { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(6deg); } }
   .ev-ring { display: flex; align-items: center; gap: 8px; font-size: .72rem; color: #9fb0d8; letter-spacing: .06em; } .ev-ring .ic { font-size: 20px; color: #6fe0a5; animation: ring 1s 2; }
@@ -358,7 +358,7 @@
   .crow-tag.sure { background: var(--goldl); color: #1a1300; } .crow-tag.done { background: var(--stamp); color: #fff; animation: pop .4s both; }
   .cast-gap { margin: 0 18px; font-size: .76rem; color: #b9c4e4; min-height: 1.2em; font-variant-numeric: tabular-nums; }
   #cend { margin: 0 16px; display: flex; flex-direction: column; gap: 10px; } #cend .btn { background: transparent; color: #c9d3ee; border-color: #4a5a8a; box-shadow: none; } #cend .btn.primary { background: #fff; color: var(--navy); border-color: #fff; }
-  .cast .verdict { font-family: var(--serif); font-weight: 900; letter-spacing: .1em; } .cast .verdict.win { background: var(--stamp); } .cast .verdict.lose { background: #2b3350; color: #b9c4e4; }
+  .cast .verdict { font-family: var(--serif); font-weight: 900; letter-spacing: .1em; border: 2px dashed rgba(255,255,255,.35); } .cast .verdict.win { background: linear-gradient(135deg, #f2c14e, #b8860b); color: #14213d; } .cast .verdict.lose { background: #2b3350; color: #b9c4e4; }
   .cast-ticker { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; background: #050915; border-top: 2px solid var(--goldl); font-size: .76rem; height: 30px; }
   .cast-ticker b { flex: none; background: var(--goldl); color: #1a1300; height: 100%; display: grid; place-items: center; padding: 0 10px; font-size: .7rem; } .cast-ticker div { overflow: hidden; white-space: nowrap; flex: 1; } .cast-ticker span { display: inline-block; padding-left: 12px; animation: marq 26s linear infinite; }
   .cast-exit { position: absolute; inset: 0; z-index: 3; background: radial-gradient(100% 70% at 50% 30%, #2a418a, #070c1c); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; transition: opacity .6s, visibility .6s; }
@@ -372,7 +372,7 @@
   .bl.gold { background: var(--goldl); width: 8px; height: 13px; } .bl.navy { background: #2f6fd0; width: 8px; height: 13px; }
   @keyframes slam { 0% { transform: translate(-50%,-50%) scale(4) rotate(-30deg); opacity: 0; } 18% { transform: translate(-50%,-50%) scale(.9) rotate(-10deg); opacity: 1; } 26% { transform: translate(-50%,-50%) scale(1) rotate(-10deg); } 80% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1) rotate(-10deg); opacity: 0; } }
   .slam { position: absolute; left: 50%; top: 38%; font-family: var(--serif); font-weight: 900; font-size: 4.4rem; letter-spacing: .12em; padding: 6px 26px 10px 32px; border: 8px solid; border-radius: 14px; animation: slam 2.4s both; white-space: nowrap; background: rgba(255,255,255,.08); }
-  .slam.red { color: var(--stamp); border-color: var(--stamp); text-shadow: 0 0 1px var(--stamp); } .slam.gray { color: #8d93a6; border-color: #8d93a6; animation-duration: 2s; }
+  .slam.red { color: #f2c14e; border-color: #f2c14e; text-shadow: 0 1px 6px rgba(0,0,0,.45); } .slam.gray { color: #8d93a6; border-color: #8d93a6; animation-duration: 2s; }
   .report, .seq, .mg { background: radial-gradient(120% 50% at 50% 0%, #17203a, #080b14 75%); }
   /* 출마 지역: 권역 탭 */
   .dtabs { display: flex; gap: 6px; position: sticky; top: 74px; z-index: 4; background: var(--bg); padding: 6px 0; margin: 0 -2px; }
@@ -382,7 +382,7 @@
   .dcard { width: 100%; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 2px 0 rgba(20,33,61,.06); }
   .dcard:active:not(:disabled) { transform: scale(.985); border-color: var(--stamp); } .dcard:disabled { opacity: .45; }
   .dtop { display: flex; align-items: center; gap: 6px; } .dtop b { font-size: 1.02rem; margin-right: auto; } .dtop em { font-style: normal; font-size: .64rem; font-weight: 700; color: #fff; background: var(--gold); border-radius: 3px; padding: 1px 5px; }
-  .lean { font-style: normal; font-size: .68rem; font-weight: 700; border-radius: 99px; padding: 2px 9px; color: #fff; } .l-2 { background: #1f55b0; } .l-1 { background: #6f9be0; } .l0 { background: #8a8f9c; } .l1 { background: #e08a7f; } .l2 { background: #c0392b; }
+  .lean { font-style: normal; font-size: .68rem; font-weight: 700; border-radius: 99px; padding: 2px 9px; color: #fff; } .l-2 { background: #1f55b0; } .l-1 { background: #3d6fc4; } .l0 { background: #6b7080; } .l1 { background: #b8574b; } .l2 { background: #c0392b; }
   .dmeta { display: flex; gap: 12px; font-size: .78rem; color: var(--muted); align-items: center; } .dmeta b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
   .pushbar { display: flex; gap: 6px; margin-top: 2px; } .pushbar i { flex: 1; height: 8px; border-radius: 99px; background: rgba(0,0,0,.12); } .pushbar i.on { background: var(--stamp); }
@@ -392,7 +392,7 @@
   .ev-ring.devil { color: #e9a79f; } .ev-ring.devil .ic { color: #ff7b6e; animation: none; } .ev-devil p { color: #f0d8d4; }
   .dirtg b { color: var(--stampd); }
   .case-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; } .case-tags span { border: 1px solid #e2675a; color: #ffb3aa; border-radius: 4px; padding: 2px 9px; font-size: .82rem; font-family: -apple-system, sans-serif; }
-  .seq .btn.opt { margin-top: 0; letter-spacing: 0; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 11px 14px; font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  .seq .btn.opt { flex: none; min-height: 60px; justify-content: center; align-items: flex-start; white-space: normal; margin-top: 0; letter-spacing: 0; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 11px 14px; font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; }
   .seq .btn.opt:first-of-type { margin-top: auto; } .seq .btn.opt small { color: #b9a56a; font-size: .76rem; } .seq .btn.opt:disabled { opacity: .35; }
   .mand { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--stamp); border-radius: 12px; padding: 9px 12px; display: flex; flex-direction: column; gap: 6px; }
   .mand > b { font-size: .7rem; letter-spacing: .08em; color: var(--stamp); }
@@ -428,6 +428,15 @@
   .mg-grade { font-family: var(--serif); font-weight: 900; font-size: 2.6rem; letter-spacing: .12em; border: 6px solid; border-radius: 14px; padding: 4px 22px 8px 28px; transform: rotate(-8deg); animation: stampIn .4s .15s cubic-bezier(.2,1.5,.4,1) both; margin: 10px 0; }
   .mg-grade.g3 { color: var(--goldl); } .mg-grade.g2 { color: #6fe0a5; } .mg-grade.g1 { color: #c9d1e6; } .mg-grade.g0 { color: #ff7b6e; }
 
+  /* 2.1 베타테스트 반영 */
+  .ac.on::after { top: 8px; right: 8px; bottom: auto; width: 30px; height: 30px; }
+  .ac.on .ac-top em { visibility: hidden; }
+  .acts.full .ac:not(.on) { opacity: .5; }
+  .card.res:has(.jst) > p:first-of-type { padding-right: 72px; }
+  .dl.up { color: #17704a; }
+  .btn.mini { position: relative; } .btn.mini::after { content: ""; position: absolute; inset: -8px -4px; }
+  .cc-top em.rec { font-style: normal; font-size: .66rem; font-weight: 700; color: #fff; background: var(--gold); border-radius: 3px; padding: 1px 5px; }
+
   /* 전역 효과 */
   @keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
   @keyframes flash { 0% { opacity: .6; } 100% { opacity: 0; } }
@@ -453,13 +462,14 @@
     document.body.appendChild(d);
   });
 </script>
-<script src="data.js?v=2.0.0"></script>
-<script src="game.js?v=2.0.0"></script>
-<script src="content.js?v=2.0.0"></script>
-<script src="plus.js?v=2.0.0"></script>
-<script src="design.js?v=2.0.0"></script>
-<script src="more.js?v=2.0.0"></script>
-<script src="patch2.js?v=2.0.0"></script>
+<script src="data.js?v=2.1.0"></script>
+<script src="game.js?v=2.1.0"></script>
+<script src="content.js?v=2.1.0"></script>
+<script src="plus.js?v=2.1.0"></script>
+<script src="design.js?v=2.1.0"></script>
+<script src="more.js?v=2.1.0"></script>
+<script src="patch2.js?v=2.1.0"></script>
+<script src="patch3.js?v=2.1.0"></script>
 <script>paint(scrTitle());</script>
 </body>
 </html>

@@ -37,7 +37,7 @@ function mod(k, v) {
   if (T.jit && Math.abs(v) >= 2 && k !== 'ideology' && k !== 'funds') v *= ri(0.8, 1.2);
   if (T.boost > 1 && v > 0 && k !== 'ideology') v *= T.boost;
   if (v > 0 && (k === 'fame' || k === 'favor' || k === 'standing')) { const c = getK(k); v *= c >= 80 ? 0.5 : c >= 60 ? 0.75 : 1; }
-  const lim = k === 'ideology' ? [-100, 100] : k === 'favor' ? [0, S.favorCap == null ? 100 : S.favorCap] : [0, 100];
+  const lim = k === 'ideology' ? [-100, 100] : k === 'favor' ? [0, S.favorCap == null ? 100 : S.favorCap] : k === 'funds' ? [0, 200] : [0, 100];
   const before = getK(k);
   setK(k, r1(clamp(before + v, lim[0], lim[1])));
   T.d[k] = r1((T.d[k] || 0) + getK(k) - before);
@@ -52,11 +52,11 @@ function modBase(region, v) {
 }
 function grow(stat, amt) {
   const a = S.age;
-  let m = a < 30 ? 1.3 : a < 40 ? 1.15 : a < 50 ? 1.0 : a < 60 ? 0.6 : 0;
+  let m = a < 30 ? 1.3 : a < 40 ? 1.15 : a < 50 ? 1.0 : a < 60 ? 0.6 : 0.3;
   const f = FOCUS.find((x) => x.id === S.focus);
   if (f && f.stats.includes(stat)) m *= 1.5;
   const cur = S.st[stat];
-  m *= 0.85 * (cur >= 85 ? 0.3 : cur >= 75 ? 0.5 : cur >= 62 ? 0.75 : 1); // 높을수록 올리기 어렵다
+  m *= 1.1 * (cur >= 85 ? 0.3 : cur >= 75 ? 0.5 : cur >= 62 ? 0.75 : 1); // 높을수록 올리기 어렵다
   mod(stat, amt * m);
 }
 function gainStanding(v) { mod('standing', v > 0 && S.focus === 'boss' ? v * 1.5 : v); }
@@ -156,12 +156,14 @@ function deltas() {
   const out = [];
   for (const k in T.d) {
     const v = T.d[k]; if (Math.abs(v) < 0.05) continue;
-    if (k === 'ideology') { out.push(`<span class="dl">성향 ${v < 0 ? '진보' : '보수'} 쪽 ${Math.abs(v)}</span>`); continue; }
-    out.push(`<span class="dl ${(v > 0) !== (k === 'dirt') ? 'up' : 'down'}">${KEY_NAME[k]} ${v > 0 ? '+' : ''}${v}</span>`);
+    const n = Math.round(v); if (!n) continue;
+    if (k === 'ideology') { out.push(`<span class="dl">성향 → ${v < 0 ? '진보' : '보수'} ${Math.abs(n)}</span>`); continue; }
+    out.push(`<span class="dl ${(v > 0) !== (k === 'dirt') ? 'up' : 'down'}">${KEY_NAME[k]} ${n > 0 ? '+' : '−'}${Math.abs(n)}</span>`);
   }
   for (const k in T.db) {
     const v = T.db[k]; if (Math.abs(v) < 0.05) continue;
-    out.push(`<span class="dl ${v > 0 ? 'up' : 'down'}">${REGIONS[k]} 기반 ${v > 0 ? '+' : ''}${v}</span>`);
+    const n = Math.round(v); if (!n) continue;
+    out.push(`<span class="dl ${v > 0 ? 'up' : 'down'}">${REGIONS[k]} 기반 ${n > 0 ? '+' : '−'}${Math.abs(n)}</span>`);
   }
   return out.length ? `<div class="dls">${out.join('')}</div>` : '';
 }
@@ -205,7 +207,7 @@ function scrCards() {
       const c = conceptOf(k.id), b = GRADE_BONUS[k.grade];
       const st = c.st.map((v, j) => (j < 4 ? v + b : v));
       return `<button class="cc g${k.grade}" style="--i:${i}" data-a="card" data-v="${i}">
-        <div class="cc-top"><span class="grade">${k.grade}</span><b>${AVATAR[c.id]} ${c.name}</b><span class="muted">${c.age}세 · ${k.hi ? '상급' : '중급'}</span></div>
+        <div class="cc-top"><span class="grade">${k.grade}</span><b>${AVATAR[c.id]} ${c.name}</b><span class="muted">${c.age}세${k.hi ? ' · <em class="rec">추천</em>' : ''}</span></div>
         <p>${c.blurb}</p>
         <div class="cc-st"><span>지력 ${st[0]}</span><span>매력 ${st[1]}</span><span>화술 ${st[2]}</span><span>정치력 ${st[3]}</span><span>체력 ${st[4]}</span><span>인지도 ${c.fame + (k.grade === 'S' ? 5 : 0)}</span></div>
         <p class="trait">${c.trait}</p></button>`;
@@ -302,7 +304,7 @@ function agenda(stat, label) {
   const minority = S.w.majority !== S.party;
   const p = clamp(35 + (S.st[stat] - 50) * 0.6 + (minority ? -20 : 10) + (S.w.approval - 45) * 0.3 + (S.coop > 0 ? 20 : 0) + cabBonus(label, minority), 10, 90);
   if (S.coop > 0) S.coop--;
-  if (chance(p / 100)) { mod('approval', 5); mod('favor', 2); S.rec.agenda++; return `${label} 분야 핵심 과제가 국회를 통과했다.` + taskProgress(label); }
+  if (chance(p / 100)) { mod('approval', 3); mod('favor', 2); S.rec.agenda++; return `${label} 분야 핵심 과제가 국회를 통과했다.` + taskProgress(label); }
   mod('approval', -4); return `${label} 분야 과제가 ${minority ? '여소야대 국회에 막혔다' : '여론의 반발로 좌초됐다'}.`;
 }
 function availActions() {
@@ -318,10 +320,11 @@ function scrHome() {
     <section class="hud" style="--pc:${pc}"><div class="ava">${AVATAR[S.concept]}</div>
       ${cell('인지도', S.fame, '#6ea0ff')}${cell('호감도', S.favor, '#5fd39a')}${cell(S.role === 'president' ? '국정 지지' : '정권 지지', S.w.approval, '#f0a36b')}${cell('체력', S.st.sta, '#c9ccd6')}</section>
     ${S.w.news ? `<p class="ticker"><b>NEWS</b><span>${S.w.news}</span></p>` : ''}
-    ${homeTip()}${themeBanner()}${homeExtras()}${mandBanner()}
+    ${homeTip()}${themeBanner()}${mandBanner()}
     <h2 class="h">이번 반기 일정 <small>${T.picks.length}/${n} 선택${n === 1 ? ' (체력 부족)' : ''}</small></h2>
-    <div class="acts">${acts.map((a) => `<button class="ac ${a.special ? 'sp' : ''} ${T.picks.includes(a.id) ? 'on' : ''}" data-a="pick" data-v="${a.id}"><span class="ac-top"><i>${ICONS[a.id] || a.icon || ic('spark')}</i>${a.special ? '<em>기회</em>' : ''}${themeHit(a.id) ? '<em class="th">화두</em>' : ''}</span><b>${typeof a.name === 'function' ? a.name() : a.name}</b><span>${hint(a.desc)}</span></button>`).join('')}</div>
-    <div class="sticky">${btn('go', '', T.picks.length === n ? '진행' : `일정 ${n}개를 고르세요`, 'primary', T.picks.length !== n)}</div></div>`;
+    <div class="acts ${T.picks.length === n ? 'full' : ''}">${acts.map((a) => `<button class="ac ${a.special ? 'sp' : ''} ${T.picks.includes(a.id) ? 'on' : ''}" data-a="pick" data-v="${a.id}"><span class="ac-top"><i>${ICONS[a.id] || a.icon || ic('spark')}</i>${a.special ? '<em>기회</em>' : ''}${themeHit(a.id) ? '<em class="th">화두</em>' : ''}</span><b>${typeof a.name === 'function' ? a.name() : a.name}</b><span>${hint(a.desc)}</span></button>`).join('')}</div>
+    ${homeExtras() ? `<h2 class="h">중대 결정</h2>${homeExtras()}` : ''}
+    <div class="sticky">${btn('go', '', T.picks.length === n ? `진행 · 체력 −${T.picks.filter((x) => x !== 'rest').length * 4}` : `일정 ${n}개를 고르세요`, 'primary', T.picks.length !== n)}</div></div>`;
 }
 function scrResult(title, lines, next, nextLabel) {
   return `${bar()}<div class="pad"><section class="card res"><h2>${title}</h2>${lines.map((l) => `<p>${l}</p>`).join('')}${deltas()}${judgeStamp()}</section>${btn(next, '', nextLabel || '다음', 'primary')}</div>`;
@@ -330,12 +333,13 @@ function scrResult(title, lines, next, nextLabel) {
 /* ───────── 이벤트 ───────── */
 const STAT_KEY = { '지력': 'int', '매력': 'cha', '화술': 'spk', '정치력': 'pol', '체력': 'sta' };
 const judgeP = (stat, need) => clamp(Math.round(50 + (S.st[stat] - need) * 2.5), 8, 92);
-const judge = (stat, need) => { const ok = chance(judgeP(stat, need) / 100); T.judge = ok; return ok; };
+const judge = (stat, need) => { const ok = chance(judgeP(stat, need) / 100); T.judge = ok; if (ok) grow(stat, 0.6); return ok; };
 // 선택지 설명의 "화술 60 판정"을 현재 능력치 기준 성공 확률로 바꿔 보여준다
 function hint(text) { return text.replace(/(지력|매력|화술|정치력|체력) (\d+) 판정/, (m, n, v) => `${n} 판정 · 성공 ${judgeP(STAT_KEY[n], +v)}%`); }
 // 어떤 선택이든 약간의 운이 따른다
 function twist() {
-  if (!chance(0.14)) return '';
+  const off = T.twistOff || T.judge === false; T.twistOff = false;
+  if (off || !chance(0.08)) return '';
   if (chance(0.5)) { mod('fame', 2); mod('favor', 2); return '<span class="tw up">뜻밖의 호재</span> 이 일이 예상보다 좋게 회자됐다.'; }
   mod('favor', -3); return '<span class="tw down">뜻밖의 변수</span> 엉뚱한 대목이 꼬투리를 잡혀 구설에 올랐다.';
 }
@@ -357,7 +361,7 @@ const EVENTS = [
     text: () => `당이 당론으로 정한 법안이 지역구 주민들에게는 손해다. 본회의 표결이 내일이다.`,
     ch: [
       ['당론을 따른다', '당내 입지 +, 지역 기반 −', () => { gainStanding(6); modBase(S.seat.region, -5); return '찬성 버튼을 눌렀다. 지역 사무실에 항의 전화가 이어졌다.'; }],
-      ['소신 투표한다', '당내 입지 −−, 호감도·기반 +', () => { gainStanding(-8); mod('favor', 4); modBase(S.seat.region, 4); S.rec.rebel++; return '반대표를 던졌다. 원내대표의 호출이 왔다.'; }],
+      ['소신 투표한다', '당내 입지 −−, 호감도·기반 +', () => { gainStanding(-8); mod('favor', 4); modBase(S.seat.region, 4); S.rec.rebel++; return '반대표를 던졌다. 지도부의 호출이 왔다.'; }],
       ['기권한다', '모두 소폭 −', () => { gainStanding(-3); mod('favor', -2); return '표결 직전 자리를 비웠다.'; }],
     ] },
   { id: 'landfill', cond: () => ['mp', 'city', 'metro', 'gov'].includes(S.role), title: '폐기물 처리장 입지',
@@ -488,6 +492,9 @@ function advantage(p, L) {
   if (p === 'gonghwa') return L >= 1 ? -1 : -2;
   return -1;
 }
+const PERS_F = 0.05, PERS_V = 0.07, PERS_C = 6, BASE_MAJ = 0.06, BASE_MIN = 0.12; // 개인 득표력과 지역 기반의 비중
+function placeBase(p) { return p.regions ? Math.max(...p.regions.map(baseOf)) : baseOf(p.region); }
+const PRES_RETRY = 7, PRES_RIVAL = 6, PRIMARY_PASS = 66;
 const LEAN_STEP = 4.0, CENTER_BASE = 18.0; // 지형 한 단계당 양대 정당 기본표 차이, 중도 정당 기본표
 function baseVote(p, L) {
   if (p === 'simin') return 44 - LEAN_STEP * L;
@@ -512,7 +519,7 @@ function nomProb(place) {
   const adv = advantage(S.party, place.L);
   const inc = S.seat && S.seat.name === place.name ? 20 : 0;
   const fit = Math.max(0, (Math.abs(S.ideology - P.ideo) - 30) * 0.5);
-  const p = 40 + 0.6 * (ovr() - 50) + 0.3 * S.standing + 0.3 * baseOf(place.region) + inc - 15 * adv - fit
+  const p = 40 + 0.6 * (ovr() - 50) + 0.3 * S.standing + 0.3 * placeBase(place) + inc - 15 * adv - fit
     + (S.concept === 'aide' ? 10 : 0) + (S.mainstream ? 10 : 0);
   return Math.round(clamp(p, 5, 95));
 }
@@ -541,9 +548,10 @@ function rawOf(el, c, final) {
   let raw;
   if (c.me) {
     const minor = !S.party || PARTIES[S.party].kind !== 'major';
-    const personal = 0.08 * S.fame + 0.12 * S.favor - 10;
-    raw = baseVote(S.party, L) + swing(S.party) * (el.kS || 1) + personal * (minor ? (el.type === 'pres' ? 1.5 : 2) : 1) * (el.kP || 1)
-      + (el.type === 'pres' ? 0 : baseOf(el.place.region) * (minor ? 0.22 : 0.1) * (el.kB || 1))
+    const personal = PERS_F * S.fame + PERS_V * S.favor - PERS_C;
+    raw = baseVote(S.party, L) + swing(S.party) * (el.kS || 1) + personal * (minor ? (el.type === 'pres' ? 1.2 : 1.4) : 1) * (el.kP || 1)
+      + (el.type === 'pres' ? 0 : placeBase(el.place) * (minor ? BASE_MIN : BASE_MAJ) * (el.kB || 1))
+      + (S.party === 'mine' && S.myParty && S.turn - (S.myParty.born || 0) <= 8 ? 4 : 0) // 신당 돌풍
       + el.my + (L === 0 ? (40 - Math.abs(S.ideology)) / 20 : 0)
       + (S.party && PARTIES[S.party].kind === 'center' && Math.abs(L) <= 1 ? 4 - Math.abs(L) * 2 : 0); // 중도 정당은 경합지에서 확장성이 있다
   } else {
@@ -596,7 +604,7 @@ function scrDistricts() {
   return `${bar()}<div class="pad"><h2 class="h">출마 지역 선택</h2>
     <p class="muted">유리한 곳일수록 공천 경쟁이 치열하다. 붉은 눈금이 많을수록 본선이 어렵다.</p>
     ${list.map((d, i) => {
-      const lim = S.streak && S.streak.name === d.name && S.streak.count >= 3 && d.type !== 'general';
+      const lim = termLimited(d);
       const np = nomProb(d);
       return `<button class="row dist" data-a="district" data-v="${i}"${lim ? ' disabled' : ''}>
         <b>${d.name}${S.seat && S.seat.name === d.name ? ' <small>현직</small>' : ''}</b>
@@ -616,7 +624,7 @@ function scrNom() {
 }
 function scrPrimary() {
   const el = T.el;
-  return `${bar()}<div class="pad">${card(`당내 경선 ${el.pr + 1}/2`, `<p>${PARTIES[S.party].name} 대선 후보 경선. 당원과 국민 여론조사를 절반씩 반영한다.</p><p class="muted">현재 경선 점수 ${Math.round(el.pscore)} · 통과선 약 62</p>`)}
+  return `${bar()}<div class="pad">${card(`당내 경선 ${el.pr + 1}/2`, `<p>${PARTIES[S.party].name} 대선 후보 경선. 당원과 국민 여론조사를 절반씩 반영한다.</p><p class="muted">현재 경선 점수 ${Math.round(el.pscore)} · 통과선 약 ${PRIMARY_PASS}</p>`)}
     <button class="row" data-a="primary" data-v="org"><b>당원 조직 다지기</b><span>정치력·당내 입지 기반</span></button>
     <button class="row" data-a="primary" data-v="tour"><b>전국 순회 경청 투어</b><span>매력·호감도 기반</span></button>
     <button class="row" data-a="primary" data-v="tv"><b>TV 토론 올인</b><span>화술 기반. 편차가 크다</span></button></div>`;
@@ -694,6 +702,8 @@ function winSeat(el) {
   S.mand = null; S.needSetup = true;
   const k = el.type === 'general' ? 'mp' : el.type === 'city' ? 'city' : el.type === 'pres' ? 'pres' : 'big';
   S.rec.wins[k]++;
+  (S.rec.seatWins = S.rec.seatWins || []).push({ name: el.place.name, turn: S.turn });
+  if (S.age >= 70) S.rec.latePen = (S.rec.latePen || 0) + { mp: 50, city: 40, big: 100, pres: 500 }[k];
   if (el.type !== 'pres') {
     S.rec.sameSeat[el.place.name] = (S.rec.sameSeat[el.place.name] || 0) + 1;
     const adv = advantage(S.party, el.place.L);
@@ -704,7 +714,7 @@ function winSeat(el) {
   if (S.age < 30) S.rec.youngest = true;
   if (S.age >= 80) S.rec.oldest = true;
   mod('fame', { general: 8, city: 6, metro: 14, gov: 14, pres: 30 }[el.type]);
-  if (el.type === 'pres') { S.w.ruling = S.party || 'hyuk'; S.w.approval = 55; S.w.presTurn = 0; S.w.playerPres = true; S.leader = false; }
+  if (el.type === 'pres') { S.w.prevRuling = S.w.ruling; S.w.ruling = S.party || 'hyuk'; S.w.approval = 55; S.w.presTurn = 0; S.w.playerPres = true; S.leader = false; }
 }
 function elNo(kind) { return kind === 'general' ? 23 + (S.year - 2028) / 4 : kind === 'pres' ? 22 + (S.year - 2030) / 5 : 10 + (S.year - 2030) / 4; }
 // 전국 선거 결과를 계산하고, 공표 화면에 쓸 보고서 목록을 돌려준다
@@ -719,10 +729,10 @@ function worldElections(els, ran, won, el) {
       const old = S.w.ruling;
       const keep = S.w.approval + ri(-12, 12) > 47;
       const wp = keep && PARTIES[old].kind === 'major' ? old : mainOpp(old) || pick(['simin', 'bosu']);
-      const a = ri(46, 53), b = a - ri(0.8, 8), c = Math.max(1, 100 - a - b - ri(1, 3));
+      const a0 = ri(46, 53), b0 = a0 - ri(0.8, 8), c0 = ri(4, 12), k = (100 - ri(1, 3)) / (a0 + b0 + c0), a = a0 * k, b = b0 * k, c = c0 * k;
       rows = [{ name: npcName(), party: wp, pct: r1(a) }, { name: npcName(), party: mainOpp(wp), pct: r1(b) }, { name: npcName(), party: 'hyuk', pct: r1(c) }];
     }
-    const old = S.w.ruling, wp = rows[0].party || 'hyuk';
+    const old = ran === 'pres' && won && S.w.prevRuling ? S.w.prevRuling : S.w.ruling, wp = rows[0].party || 'hyuk';
     if (!(ran === 'pres' && won)) {
       if (S.leader && S.party === wp) { S.rec.kingmaker = true; log('당대표로서 대선 승리를 이끌었다.'); }
       S.w.ruling = wp; S.w.approval = 55; S.w.presTurn = 0; S.w.playerPres = false;
@@ -922,6 +932,7 @@ function legacy() {
   let s = r.wins.mp * 100 + r.wins.city * 80 + r.wins.big * 200 + r.wins.pres * 1000;
   s += (r.minister ? 80 : 0) + (r.leader ? 150 : 0) + (r.floor ? 80 : 0) + (r.pm ? 150 : 0) + ((r.billsPassed || 0) + (r.projects || 0)) * 80 + (r.tasksDone || 0) * 150 + r.goodTerms * 50 + r.hardWin * 100 + r.agenda * 30 + (r.amend ? 400 : 0);
   s = Math.round(s * (0.7 + S.favor / 200));
+  s -= Math.round((r.latePen || 0) * (0.7 + S.favor / 200)); // 70세 이후 당선은 절반만 반영
   if (r.crime >= 3) s = Math.round(s * 0.7);
   return r.martial ? Math.round(s * 0.05) : s;
 }
@@ -971,7 +982,7 @@ function ending(reason) {
 function scrEnding() {
   const r = S.rec;
   return `<div class="pad end"><p class="kicker">${S.history.length ? S.history[0].y : 2027}–${S.year} · 만 ${Math.floor(S.age)}세 · ${S.over}</p>
-    <h1>${AVATAR[S.concept]} ${esc(S.name)}</h1><div class="dls">${titles().map((t) => `<span class="dl title">${t}</span>`).join('')}</div>
+    <h1>${AVATAR[S.concept]} ${esc(S.name)}</h1><div class="dls">${titles().map((t) => `<span class="dl ttl">${t}</span>`).join('')}</div>
     ${card('세상의 기억', `<p>${verdict()}</p>`)}
     ${card('레거시 점수', `<p class="score">${legacy().toLocaleString()}</p>
       <p class="muted">국회의원 ${r.wins.mp}선 · 시장 ${r.wins.city}회 · 광역단체장 ${r.wins.big}회 · 대통령 ${r.wins.pres}회 · 낙선 ${r.losses}회<br>최종 인지도 ${Math.round(S.fame)} · 호감도 ${Math.round(S.favor)} · ${partyName()}</p>`)}
@@ -1099,7 +1110,7 @@ const H = {
       S.rec.presTries++;
       T.el = { type: 'pres', place: { name: '대한민국', region: null, L: 0 } };
       if (S.party && PARTIES[S.party].kind === 'major' && !S.leader) {
-        T.el.pr = 0; T.el.pscore = 0.4 * S.fame + 0.3 * S.standing + 0.3 * S.st.pol + ri(-6, 6);
+        T.el.pr = 0; T.el.pscore = 0.4 * S.fame + 0.3 * S.standing + 0.3 * S.st.pol + ri(-6, 6) - PRES_RETRY * (S.rec.presTries - 1); // 대선에서 진 사람에게 당은 다시 기회를 잘 주지 않는다
         return show(scrPrimary);
       }
       log(`${partyName()} 후보로 대통령 선거에 출마했다.`);
@@ -1135,7 +1146,7 @@ const H = {
     const add = v === 'org' ? (S.st.pol + S.standing) / 20 + ri(-2, 2) : v === 'tour' ? (S.st.cha + S.favor) / 20 + ri(-2, 2) : S.st.spk / 10 + ri(-6, 6);
     el.pscore += add - 4; el.pr++;
     if (el.pr < 2) return show(scrPrimary);
-    if (el.pscore >= 62) { log(`${PARTIES[S.party].name} 대선 후보 경선에서 승리했다.`); mod('fame', 5); return startCampaign(); }
+    if (el.pscore >= PRIMARY_PASS) { log(`${PARTIES[S.party].name} 대선 후보 경선에서 승리했다.`); mod('fame', 5); return startCampaign(); }
     log(`${PARTIES[S.party].name} 대선 후보 경선에서 탈락했다.`);
     S.elTried = true; T.el = null;
     const els = electionsAt(S.year, S.half);
