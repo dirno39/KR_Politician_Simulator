@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14213d">
-<title>이번 생은 정치다 — 정치인 인생 시뮬레이션</title>
+<title>이번 생은 정치다 v3.0</title>
+<meta name="claude:search" content="가상의 한국 정치인으로 평생을 사는 턴제 인생 시뮬레이션 게임. 반기마다 일정 카드를 고르고 사건에 답하며 선거를 거쳐 국회의원과 대통령까지 노린다. 종이 바탕에 남색과 빨강을 쓰는 차분한 화면에 합성 배경음악과 효과음이 있다. 정치 시뮬레이션, 커리어 시뮬레이터.">
 <meta name="description" content="2027년 정계에 입문해 은퇴하는 날까지. 공천, 선거운동, 토론, 개표를 거쳐 어떤 정치인으로 기억될지 겨루는 모바일 웹 시뮬레이션. 모든 정당과 인물은 가상입니다.">
 <meta property="og:title" content="이번 생은 정치다">
 <meta property="og:description" content="정계 입문부터 은퇴까지, 한 정치인의 인생을 6개월 단위로 살아 보는 시뮬레이션 게임">
@@ -447,6 +448,109 @@
   @keyframes fall { 0% { transform: translateY(-10vh) rotate(0); } 100% { transform: translateY(110vh) rotate(720deg); } }
   .cf { position: absolute; top: 0; width: 9px; height: 14px; border-radius: 2px; animation: fall linear both; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; } }
+  /* v2.2 자동 진행 */
+  .autob { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed #b9b3a3; background: transparent; color: var(--ink); }
+  .autob > .ic { font-size: 22px; color: var(--navy); }
+  .autob span { display: flex; flex-direction: column; gap: 1px; } .autob b { font-size: .95rem; } .autob small { font-size: .76rem; }
+  .autob:active { background: #ebe7de; }
+  .autopill { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 20; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 8px 8px 8px 14px; border-radius: 999px; background: var(--navy); color: #fff; font-size: .82rem; box-shadow: 0 8px 24px rgba(20,33,61,.28); white-space: nowrap; }
+  .autospace { height: 64px; }
+  .autopill.wait { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .autopill > i { width: 8px; height: 8px; border-radius: 50%; background: var(--goldl); animation: autoblink 1s ease-in-out infinite; }
+  .autopill.wait > i { animation: none; background: #fff; }
+  .autopill button { border: 0; border-radius: 999px; padding: 5px 12px; background: rgba(255,255,255,.14); color: #fff; font-size: .78rem; font-weight: 600; }
+  @keyframes autoblink { 50% { opacity: .25; } }
+  .autosum { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid var(--navy); border-radius: 14px; padding: 10px 14px; }
+  .autosum summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+  .autosum summary::-webkit-details-marker { display: none; }
+  .autosum summary > span { margin-left: auto; font-size: .76rem; color: var(--muted); }
+  .autosum .dls { margin: 8px 0 2px; }
+  .autosum ol { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: .84rem; color: #3b3e46; }
+  .autosum li { display: grid; grid-template-columns: 62px 1fr; column-gap: 8px; }
+  .autosum li b { grid-row: span 9; font-size: .74rem; color: var(--muted); font-weight: 600; padding-top: 2px; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .autopill > i { animation: none; } }
+
+  /* ═════════ v2.2 톤 정리: 종이·먹·기표 빨강 세 가지로 ═════════
+     색은 의미가 있을 때만 쓴다. 정당색은 정당을 가리킬 때만, 빨강은 기표 도장과 경고에만.
+     그라데이션·광택·두꺼운 그림자·둥근 알약 모양을 걷어내고 선과 글자로 위계를 만든다. */
+  :root { --bg: #f4f2ed; --paper: #fffefb; --ink: #17181c; --muted: #676a71; --line: #d8d4ca; --navy: #1c2230; --accent: #c4302b; --stamp: #c4302b; --stampd: #8f241f; --up: #2c6b4f; --down: #b3302a; --gold: #17181c; --goldl: #f4f2ed; }
+  html, body { background: #e3e0d8; }
+  #app { background-color: var(--bg); background-image: none; box-shadow: none; border-left: 1px solid #d3cfc5; border-right: 1px solid #d3cfc5; }
+  .bar { background: var(--navy); border-bottom: 2px solid var(--stamp); }
+  .bar-row.sub .muted { color: #c6c9d0; font-weight: 500; }
+  .chip { border-radius: 2px; padding: 0 7px; }
+  .card { border-radius: 4px; box-shadow: none; }
+  .btn { border-radius: 6px; } .btn.primary, .btn.primary:active:not(:disabled) { box-shadow: none; transform: none; }
+  .btn.primary:active:not(:disabled) { background: #000; }
+  .row, .dcard, .opt, .fld input, .dtabs button { border-radius: 4px; box-shadow: none; }
+  .row.sp, .row.hot.gold { background: var(--paper); border-color: var(--ink); }
+  .row em, .ac em, .dtop em, .cc-top em.rec, .mgtag { background: transparent; color: var(--stamp); border: 1px solid currentColor; border-radius: 2px; padding: 0 4px; font-weight: 700; }
+  .ac em.th, .ac em.mgb { background: transparent; color: var(--ink); }
+  .tw { border-radius: 2px; } .tw.th { background: var(--ink); } .tw.mid { background: #8a8d94; }
+  .row.act > i, .ac-top i, .ac.sp .ac-top i, .row.hot.gold > i, .row.hot.red > i { background: transparent; box-shadow: none; color: var(--ink); border-radius: 0; }
+  .ac-top i { width: auto; height: auto; font-size: 22px; } .row.act > i { width: 28px; }
+  .ac { border-radius: 4px; box-shadow: none; border-width: 1px; }
+  .ac.sp { background: var(--paper); border-color: #b9b4a8; border-top: 3px solid var(--ink); }
+  .ac.on { background: var(--paper); border-color: var(--stamp); box-shadow: inset 0 0 0 1px var(--stamp); }
+  .ac.on .ac-top i { background: transparent; color: var(--stamp); }
+  .hud { background: var(--navy); border-radius: 4px; box-shadow: none; border-left: 5px solid var(--pc); }
+  .hud .ava { border-radius: 2px; background: transparent; border: 1px solid rgba(255,255,255,.3); }
+  .hud .fill { background: #fff !important; } .hs .track { background: rgba(255,255,255,.16); border-radius: 0; } .hs span { opacity: .65; letter-spacing: .02em; }
+  .track, .fill { border-radius: 0; } .gauge .fill { background: var(--ink) !important; }
+  .theme { background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--ink); border-radius: 0; } .theme > i { color: var(--ink); }
+  .tip { background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--stamp); border-radius: 0; }
+  .ticker { border-radius: 0; border-width: 1px 0; background: transparent; padding-left: 0; padding-right: 0; } .ticker b { border-radius: 0; }
+  .mand { border-radius: 0; }
+  .dl { border-radius: 2px; background: #e9e7e1; animation: none; } .dl.up { background: #e4ece7; color: var(--up); } .dl.down { background: #f4e3e0; color: var(--down); }
+  .dl.ttl { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  .dex span { border-radius: 2px; } .dex .got { background: var(--ink); border-color: var(--ink); }
+  .title { background: var(--bg); }
+  .grade { border-radius: 2px; background: #8a8d94; } .gA .grade { background: var(--navy); } .gC .grade { background: #b9bbc0; }
+  .gS { background: var(--paper); border-color: var(--stamp); } .gS .grade { background: var(--stamp); }
+  #app:not(.still) .pad > .cc.gS { animation: flip .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.15s + var(--i) * .3s); }
+  .cc { border-radius: 4px; border-width: 1px; }
+  .row.ch { border-radius: 4px; border-left-width: 3px; }
+  .sw.on { background: var(--ink); }
+  .lean { border-radius: 2px; } .l-2 { background: #2b4f8f; } .l-1 { background: #5c75a3; } .l0 { background: #7a7d85; } .l1 { background: #a8665e; } .l2 { background: #9b2f27; }
+  .tiles div { border-radius: 0; background: transparent; border-top: 1px solid var(--line); }
+  .tl-e.win > i, .tl-e.lose > i, .tl-e.bad > i { background: #fff; } .tl-e.win > i { color: var(--ink); border-color: var(--ink); }
+  .ev { border-radius: 4px; box-shadow: none; }
+  .ev-phone { background: #1b2030; } .ev-phone .ev-kind { background: #3a4152; }
+  .ev-ring { color: #a9aeb9; } .ev-ring .ic { color: #fff; } .ev-phone p { border-left-color: #6a7182; }
+  .ev-field { background: #efece3; } .ev-field .ev-kind { background: #4a4d55; } .ev-pin { color: var(--muted); }
+  .ev-devil { background: #24110f; } .ev-ring.devil .ic { color: #e0574c; }
+  .ev-screen { color: #e8857c; } .ev-screen i { background: var(--stamp); }
+  .brk2 { background: #12182a; border-radius: 4px; box-shadow: none; } .brk2-tick { border-top-color: var(--stamp); color: #e9e6df; }
+  .brk-tag { border-radius: 2px; }
+  .cast, .cast-exit { background: #0f1524; } .cast-title small, .cast-exit p { color: #c6c9d0; }
+  .cbar { background: #fff; } .crow { border-radius: 2px; } .crow.me { box-shadow: inset 0 0 0 1.5px #fff; }
+  .crow-tag.sure { background: #fff; color: var(--ink); }
+  .cast .verdict { border-style: solid; border-radius: 2px; } .cast .verdict.win { background: #fff; color: var(--navy); }
+  .cast-ticker { border-top-color: var(--stamp); } .cast-ticker b { background: var(--stamp); color: #fff; }
+  #cexitb .top span { color: #fff; } .cast-prog { border-radius: 2px; }
+  .report, .seq, .mg { background: #0e1220; }
+  .seq-k, .rp-sub, .seq .btn.opt small { color: #a6a49c; } .rule { background: #6b6a64; }
+  .report .btn, .seq .btn { border-color: #6b6a64; border-radius: 2px; } .rp-me { border-color: #6b6a64; color: #f4f2ed; } .rp-grid div { border-radius: 2px; } .rp-grid .me { outline-color: #fff; }
+  .seq.good h1 { color: #f4f2ed; } .seq.bad h1 { color: #e0574c; }
+  .slam.red { color: #e0463c; border-color: #e0463c; text-shadow: none; background: transparent; }
+  .bl.gold { background: #f4f2ed; } .bl.navy { background: #fff; }
+  .mg-bar, .mg-grid button, .mg-wh button, .mg-pod { border-radius: 4px; }
+  .mg-zone { background: rgba(244,242,237,.9); } .mg-meter .track > div, #mgtime { background: #f4f2ed !important; }
+  .mg-tap { background: var(--stamp); box-shadow: none; } .mg-tap:active { transform: scale(.97); box-shadow: none; }
+  .mg-how b, .mg-num small { color: #f4f2ed; } .mg .btn.primary { background: #f4f2ed; border-color: #f4f2ed; color: #0e1220; border-radius: 4px; }
+  .mg-judge.j3, .mg-grade.g3, .mg-score.good { color: #fff; } .mg-judge.j2, .mg-grade.g2 { color: #c6c9d0; } .mg-judge.j1, .mg-grade.g1 { color: #8a8d94; } .mg-judge.j0, .mg-grade.g0, .mg-score.bad { color: #e0574c; }
+  .mg-wh .good { background: #1e2536; border-color: #fff; } .mg-wh .hit { background: #fff; color: #0e1220; } .mg-wh .bad { background: #3a1714; border-color: #e0574c; } .mg-wh .boo { background: #e0574c; }
+  @keyframes lit { 0%, 60% { background: #f4f2ed; transform: scale(1.04); } 100% { background: #1c2440; transform: none; } }
+  @keyframes okk { 0% { background: #59606f; } 100% { background: #1c2440; } }
+  .mg-grid .lit small { color: #0e1220; } .mg-grid .no { background: #3a1714 !important; border-color: #e0574c !important; }
+  .mg-chips button { border-radius: 4px; box-shadow: none; border: 1px solid #c6c9d0; } .mg-chips button:active:not(:disabled) { box-shadow: none; }
+  .mg-pips i.on { background: #fff; border-color: #fff; }
+  .verdict { border-radius: 2px; }
+  .autob { border-radius: 4px; border-style: solid; border-color: var(--line); background: transparent; }
+  .autopill { border-radius: 4px; } .autopill > i { background: var(--stamp); border-radius: 0; width: 6px; height: 6px; } .autopill button { border-radius: 2px; }
+  .autosum { border-radius: 0; border-left-width: 3px; }
+  .hero { background: var(--navy); border-left: 5px solid var(--pc); border-radius: 4px; }
+  .verdict.win { background: #f4f2ed; color: var(--navy); } .verdict.lose { background: #2a2f3b; }
 </style>
 </head>
 <body>
@@ -462,14 +566,16 @@
     document.body.appendChild(d);
   });
 </script>
-<script src="data.js?v=2.1.0"></script>
-<script src="game.js?v=2.1.0"></script>
-<script src="content.js?v=2.1.0"></script>
-<script src="plus.js?v=2.1.0"></script>
-<script src="design.js?v=2.1.0"></script>
-<script src="more.js?v=2.1.0"></script>
-<script src="patch2.js?v=2.1.0"></script>
-<script src="patch3.js?v=2.1.0"></script>
+<script src="data.js?v=3.0.1"></script>
+<script src="game.js?v=3.0.1"></script>
+<script src="content.js?v=3.0.1"></script>
+<script src="plus.js?v=3.0.1"></script>
+<script src="design.js?v=3.0.1"></script>
+<script src="more.js?v=3.0.1"></script>
+<script src="patch2.js?v=3.0.1"></script>
+<script src="patch3.js?v=3.0.1"></script>
+<script src="patch4.js?v=3.0.1"></script>
+<script src="sound.js?v=3.0.1"></script>
 <script>paint(scrTitle());</script>
 </body>
 </html>

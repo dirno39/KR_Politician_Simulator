@@ -320,7 +320,7 @@ function scrLean() {
   const c = conceptOf(S.concept), tilt = c.id === 'union' ? '이 컨셉은 진보 쪽으로 기울어 출발한다.' : c.id === 'general' ? '이 컨셉은 보수 쪽으로 기울어 출발한다.' : '';
   const opt = (v, desc) => `<button class="row act" data-a="lean" data-v="${v}"><i>${ic(v === '진보' ? 'leaf' : v === '보수' ? 'shield' : 'scale')}</i><div><b>${v}</b><span>${desc}</span></div></button>`;
   return `<div class="pad"><h2 class="h">4. 정치 성향</h2><p class="muted">${c.name} 출신 ${esc(S.name)}. 어느 쪽 깃발 아래 설 것인가. ${tilt}</p>
-    ${opt('진보', '더불어시민당(여당) 또는 민주노동당에 입당할 수 있다')}${opt('중도', '양대 정당과 우리혁신당 중에서 고를 수 있다')}${opt('보수', '보수의힘(제1야당) 또는 한국공화당에 입당할 수 있다')}</div>`;
+    ${opt('진보', '더불어시민당(여당) 또는 노동진보연합에 입당할 수 있다')}${opt('중도', '양대 정당과 우리혁신당 중에서 고를 수 있다')}${opt('보수', '보수의힘(제1야당) 또는 한국공화당에 입당할 수 있다')}</div>`;
 }
 H.focus = function (v) { S.focus = v; show(scrLean); };
 H.lean = function (v) { S.lean = v; S.ideology = { '진보': -40, '중도': 0, '보수': 40 }[v] + (S.concept === 'union' ? -20 : S.concept === 'general' ? 20 : 0); show(scrParty); };

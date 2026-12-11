@@ -5,7 +5,7 @@ const PARTIES = {
   simin:   { name: '더불어시민당', ideo: -35, color: '#2f6fd0', seats: 150, kind: 'major', desc: '진보 · 집권 여당 · 호남 강세' },
   bosu:    { name: '보수의힘',     ideo: 35,  color: '#d0402f', seats: 120, kind: 'major', desc: '보수 · 제1야당 · 영남 강세' },
   hyuk:    { name: '우리혁신당',   ideo: 0,   color: '#e08a1e', seats: 20,  kind: 'center', desc: '중도 · 공천은 쉽고 당선은 어렵다' },
-  nodong:  { name: '민주노동당',   ideo: -80, color: '#b8860b', seats: 5,   kind: 'hard', desc: '강경 진보 · 노동 지역 기반' },
+  nodong:  { name: '노동진보연합',   ideo: -80, color: '#b8860b', seats: 5,   kind: 'hard', desc: '강경 진보 · 노동 지역 기반' },
   gonghwa: { name: '한국공화당',   ideo: 80,  color: '#5b3c9a', seats: 5,   kind: 'hard', desc: '강경 보수 · 영남 일부 기반' },
 };
 
