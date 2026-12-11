@@ -75,3 +75,7 @@ body { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSy
 .row.ch span .hk.pr.mid { background: #fbf1d6; color: #7d5900; }
 .row.ch span .hk.pr.lo { background: #fbe6e2; color: var(--down); }
 .row.ch span .hk.wn { background: #fbf1d6; color: #7d5900; }
+@media (max-width: 420px) {
+  .hd { font-size: .56rem; padding: 0 3px; }
+  .hs b { gap: 3px; }
+}

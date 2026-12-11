@@ -4,7 +4,7 @@
 /* ───────── 설정 ───────── */
 const OPT_KEY = 'jc_sim_opts_v1';
 const OPTS = Object.assign({ fx: true, vib: true, mini: true }, (() => { try { return JSON.parse(localStorage.getItem(OPT_KEY)) || {}; } catch (e) { return {}; } })());
-const VERSION = '3.0.1';
+const VERSION = '3.1.0';
 
 /* ───────── 정국 화두: 매 턴 바뀌는 보너스 ───────── */
 const THEMES = [
