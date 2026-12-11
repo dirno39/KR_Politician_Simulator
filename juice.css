@@ -36,7 +36,7 @@ body { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSy
 .grs { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); }
 .gr { display: grid; grid-template-columns: 4.6em 1fr 2.6em 2em; align-items: center; gap: 10px; font-size: .86rem; animation: grIn .35s calc(.1s + var(--i) * .14s) both; }
 .gr-k { font-weight: 600; color: var(--ink); white-space: nowrap; }
-.gr-t { position: relative; height: 8px; border-radius: 99px; background: #ebe7de; overflow: hidden; }
+.gr-t { position: relative; height: 10px; border-radius: 99px; background: #ebe7de; overflow: hidden; }
 .gr-t i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; }
 .gr-base { background: #b9b4a6; }
 .gr-d { transform-origin: left center; animation: grFill .5s calc(.3s + var(--i) * .14s) cubic-bezier(.2, .8, .2, 1) both; }
@@ -63,3 +63,9 @@ body { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSy
 @media (prefers-reduced-motion: reduce) {
   .gr, .gr-d, .hd, .ac.on.nw, .ac.on.nw::after { animation: none !important; }
 }
+
+/* 선택지 힌트 칩 */
+.row.ch span .hk { font-style: normal; font-weight: 700; font-size: .74rem; padding: 0 6px; border-radius: 4px; white-space: nowrap; margin-right: 2px; display: inline-block; line-height: 1.6; }
+.row.ch span .hk.up { background: #e3f2ea; color: var(--up); }
+.row.ch span .hk.dn { background: #fbe6e2; color: var(--down); }
+.ev-phone ~ .row.ch span .hk.up, .ev-media ~ .row.ch span .hk.up { background: #e3f2ea; }

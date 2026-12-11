@@ -40,6 +40,22 @@
     H.pick = function (v) { const had = T.picks.includes(v); const r = _pick.apply(this, arguments); T.lastPick = !had && T.picks.includes(v) ? v : null; return r; };
   }
 
+  /* ── 선택지 힌트: "호감도 +" 같은 대목을 색 칩으로 ── */
+  const BAD = /논란|구설|리스크|위험|부담|반발|역풍/;
+  function chipHint(t) {
+    return t.replace(/((?:(?:당내|지역|연고지|정권|국정|정치) )?[가-힣A-Za-z]+(?:·[가-힣A-Za-z]+)*) (\+\+|\+|−−|−|-)(?![\d가-힣])/g, (m, w, sg) => {
+      const pos = sg[0] === '+';
+      const good = BAD.test(w) ? !pos : pos;
+      return `<i class="hk ${good ? 'up' : 'dn'}">${w} ${sg.replace('-', '−')}</i>`;
+    });
+  }
+  if (typeof choiceRows === 'function') {
+    const _rows = choiceRows;
+    choiceRows = function () {
+      return _rows.apply(this, arguments).replace(/(<div><b>[\s\S]*?<\/b><span>)([\s\S]*?)(<\/span><\/div><\/button>)/g, (m, a, t, c) => a + chipHint(t) + c);
+    };
+  }
+
   /* ── 결과 카드: 성장표 ── */
   const BAR_KEYS = ['fame', 'favor', 'approval', 'standing', 'funds', 'int', 'cha', 'spk', 'pol', 'sta'];
   function board() {
@@ -53,7 +69,7 @@
       const pct = (x) => (x / max) * 100;
       const lo = Math.min(now, before), hi = Math.max(now, before);
       rows.push(`<div class="gr ${n > 0 ? 'up' : 'down'}" style="--i:${rows.length}"><span class="gr-k">${KEY_NAME[k]}</span>`
-        + `<span class="gr-t"><i class="gr-base" style="width:${pct(lo).toFixed(1)}%"></i><i class="gr-d" style="left:${pct(lo).toFixed(1)}%;width:${Math.max(pct(hi - lo), 1.2).toFixed(1)}%"></i></span>`
+        + `<span class="gr-t"><i class="gr-base" style="width:${pct(lo).toFixed(1)}%"></i><i class="gr-d" style="left:${pct(lo).toFixed(1)}%;width:${Math.max(pct(hi - lo), 2.5).toFixed(1)}%"></i></span>`
         + `<b class="gr-v" data-n="${n}">${n > 0 ? '+' : '−'}${Math.abs(n)}</b><em>${Math.round(now)}</em></div>`);
     });
     for (const k in d) {
