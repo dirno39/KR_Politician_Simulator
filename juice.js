@@ -33,7 +33,7 @@
       return `<button class="ac ${cls}${cat}${nw}" data-a="pick" data-v="${id}"${n >= 0 ? ` data-n="${n + 1}"` : ''}>`;
     });
     T.lastPick = null;
-    return html;
+    return html.replace('진행 · 체력 −0<', '진행<');
   };
   if (typeof H === 'object' && H.pick) {
     const _pick = H.pick;
