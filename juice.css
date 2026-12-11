@@ -41,7 +41,8 @@ body { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSy
 .gr-base { background: #b9b4a6; }
 .gr-d { transform-origin: left center; animation: grFill .5s calc(.3s + var(--i) * .14s) cubic-bezier(.2, .8, .2, 1) both; }
 .gr.up .gr-d { background: var(--up); }
-.gr.down .gr-d { background: var(--down); opacity: .85; transform-origin: right center; }
+.gr-d { border-radius: 0 99px 99px 0 !important; }
+.gr.down .gr-d { background: repeating-linear-gradient(-45deg, #e7a69d 0 3px, #f3cfc9 3px 6px); transform-origin: left center; }
 .gr-v { text-align: right; font-weight: 800; font-size: .98rem; }
 .gr.up .gr-v { color: var(--up); } .gr.down .gr-v { color: var(--down); }
 .gr em { font-style: normal; font-size: .74rem; color: var(--muted); text-align: right; }
