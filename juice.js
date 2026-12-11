@@ -43,11 +43,11 @@
   /* ── 선택지 힌트: "호감도 +" 같은 대목을 색 칩으로 ── */
   const BAD = /논란|구설|리스크|위험|부담|반발|역풍/;
   function chipHint(t) {
-    return t.replace(/((?:(?:당내|지역|연고지|정권|국정|정치) )?[가-힣A-Za-z]+(?:·[가-힣A-Za-z]+)*) (\+\+|\+|−−|−|-)(?![\d가-힣])/g, (m, w, sg) => {
+    return t.replace(/((?:(?:당내|지역|연고지|정권|국정|정치) )?[가-힣A-Za-z]+(?:·[가-힣A-Za-z]+)*(?: (?:소폭|크게|대폭|약간|조금|살짝))?) (\+\+|\+|−−|−|-)(?![\d가-힣])/g, (m, w, sg) => {
       const pos = sg[0] === '+';
       const good = BAD.test(w) ? !pos : pos;
       return `<i class="hk ${good ? 'up' : 'dn'}">${w} ${sg.replace('-', '−')}</i>`;
-    });
+    }).replace(/([가-힣]+ 판정) · 성공 (\d+)%/g, (m, w, p) => `<i class="hk pr ${+p >= 60 ? 'hi' : +p >= 40 ? 'mid' : 'lo'}">${w} · 성공 ${p}%</i>`);
   }
   if (typeof choiceRows === 'function') {
     const _rows = choiceRows;

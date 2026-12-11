@@ -69,3 +69,7 @@ body { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSy
 .row.ch span .hk.up { background: #e3f2ea; color: var(--up); }
 .row.ch span .hk.dn { background: #fbe6e2; color: var(--down); }
 .ev-phone ~ .row.ch span .hk.up, .ev-media ~ .row.ch span .hk.up { background: #e3f2ea; }
+.row.ch span .hk.pr { background: #eef1f8; color: var(--navy); }
+.row.ch span .hk.pr.hi { background: #e3f2ea; color: var(--up); }
+.row.ch span .hk.pr.mid { background: #fbf1d6; color: #7d5900; }
+.row.ch span .hk.pr.lo { background: #fbe6e2; color: var(--down); }
