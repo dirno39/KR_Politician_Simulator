@@ -1,0 +1,65 @@
+/* v3.1 손맛 레이어 */
+body { font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; letter-spacing: -.005em; }
+.hs span, .hs b, .gr, .dl { font-feature-settings: "tnum"; }
+
+/* 반기 변화 */
+.hs b { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.hd { font-style: normal; font-size: .62rem; font-weight: 700; letter-spacing: 0; padding: 0 4px; border-radius: 4px; line-height: 1.45; animation: hdIn .5s .2s both; }
+.hd.up { background: rgba(111, 224, 165, .18); color: #8ff0bb; }
+.hd.down { background: rgba(255, 123, 110, .18); color: #ffa79c; }
+@keyframes hdIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* 일정 카드: 분야색은 아이콘 칸에만 */
+.ac { --cb: #efebe2; --cf: var(--navy); }
+.ac.cat-minseng { --cb: #e5edd6; --cf: #4c6b1f; }
+.ac.cat-media { --cb: #f8e0d9; --cf: #a8402f; }
+.ac.cat-party { --cb: #dfe6f4; --cf: #24448a; }
+.ac.cat-policy { --cb: #d8eeea; --cf: #0d6b5e; }
+.ac.cat-money { --cb: #f6e9c3; --cf: #7d5900; }
+.ac.cat-quiet { --cb: #e6e3f2; --cf: #544f8a; }
+.ac .ac-top i { background: var(--cb); color: var(--cf); }
+.ac.sp .ac-top i { background: var(--cb); color: var(--cf); }
+.ac { transition: transform .12s cubic-bezier(.2, .8, .2, 1), background .15s, border-color .15s, box-shadow .15s; }
+.ac:active { transform: scale(.97); }
+
+/* 고른 카드: 아이콘 자리에 번호 도장 (글자를 덮지 않는다) */
+.ac.on::after { content: attr(data-n); left: 12px; top: 10px; right: auto; bottom: auto; width: 40px; height: 40px; border-radius: 12px; background: var(--stamp); color: #fff; opacity: 1;
+  display: grid; place-items: center; font-family: var(--serif); font-weight: 900; font-size: 1.25rem; transform: none; animation: none; box-shadow: inset 0 -3px 0 var(--stampd); }
+.ac.on.nw::after { animation: pickIn .32s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes pickIn { 0% { transform: scale(1.9) rotate(-14deg); opacity: 0; } 70% { transform: scale(.94); opacity: 1; } 100% { transform: none; } }
+.ac.on { transform: translateY(-2px); }
+.ac.on.nw { animation: pickLift .32s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes pickLift { from { transform: none; } 50% { transform: translateY(-4px); } to { transform: translateY(-2px); } }
+.acts.full .ac:not(.on) { opacity: .5; filter: saturate(.4); }
+
+/* 결과: 성장표 */
+.grs { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.gr { display: grid; grid-template-columns: 4.6em 1fr 2.6em 2em; align-items: center; gap: 10px; font-size: .86rem; animation: grIn .35s calc(.1s + var(--i) * .14s) both; }
+.gr-k { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.gr-t { position: relative; height: 8px; border-radius: 99px; background: #ebe7de; overflow: hidden; }
+.gr-t i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 99px; }
+.gr-base { background: #b9b4a6; }
+.gr-d { transform-origin: left center; animation: grFill .5s calc(.3s + var(--i) * .14s) cubic-bezier(.2, .8, .2, 1) both; }
+.gr.up .gr-d { background: var(--up); }
+.gr.down .gr-d { background: var(--down); opacity: .85; transform-origin: right center; }
+.gr-v { text-align: right; font-weight: 800; font-size: .98rem; }
+.gr.up .gr-v { color: var(--up); } .gr.down .gr-v { color: var(--down); }
+.gr em { font-style: normal; font-size: .74rem; color: var(--muted); text-align: right; }
+.grs + .dls { margin-top: 8px; }
+@keyframes grIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes grFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.card.res:has(.jst) .grs { margin-right: 0; }
+
+/* 선택지: 누르는 순간 */
+.row.ch { transition: transform .14s, opacity .18s, background .15s, border-color .15s; }
+.row.ch:hover:not(:disabled) { border-left-color: var(--stamp); }
+.choosing .row.ch:not(.picked) { opacity: .35; }
+.row.ch.picked { background: #fff6f3; border-color: var(--stamp); border-left-color: var(--stamp); transform: translateX(4px); }
+.row.ch.picked > em { background: var(--stamp); border-color: var(--stamp); color: #fff; animation: pickIn .26s cubic-bezier(.2, 1.6, .4, 1) both; }
+
+@media (min-width: 720px) {
+  .gr { font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gr, .gr-d, .hd, .ac.on.nw, .ac.on.nw::after { animation: none !important; }
+}
