@@ -7,7 +7,7 @@
   OPTS.mini = false; OPTS.sfx = false; OPTS.bgm = false; const fx0 = OPTS.fx; OPTS.fx = false;
   const SKIP = new Set(['dex','help','opts','info','closeInfo','share','opt','back','closeDex','tl','graph','retireAsk','menu','new','autoOn','wipe','home0','autoStop','quit']);
   paint(scrTitle());
-  if (target === 'scrTitle') { OPTS.fx = fx0; return; }
+  if (!sel && target === 'scrTitle') { OPTS.fx = fx0; return; }
   act('new');
   const nm = document.getElementById('nm') || document.querySelector('#app input'); if (nm) nm.value = '김정치';
   let hits = 0, steps = 0;
